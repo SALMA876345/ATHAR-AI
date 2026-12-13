@@ -34,12 +34,12 @@ export function Navbar({ locale }: { locale: Locale }) {
   const switchedPath = pathname.replace(/^\/(en|ar)/, `/${otherLocale}`);
 
   const navLinks = [
-    { href: `/${locale}/discover`, label: dict.nav.discover, icon: Sparkles },
+    { href: `/${locale}/discover`, label: isAr ? "الاكتشاف" : "Discover", icon: Sparkles },
     { href: `/${locale}/journey`, label: isAr ? "رحلة أثر" : "Journey", icon: Map },
-    { href: `/${locale}/marketplace`, label: dict.nav.marketplace, icon: Store },
+    { href: `/${locale}/marketplace`, label: isAr ? "السوق" : "Marketplace", icon: Store },
     { href: `/${locale}/artisans`, label: dict.nav.artisans, icon: Compass },
-    { href: `/${locale}/passport`, label: dict.nav.passport, icon: QrCode },
-    { href: `/${locale}/memory`, label: isAr ? "ذاكرة أثر" : "Memory", icon: BookHeart },
+    { href: `/${locale}/passport`, label: isAr ? "الجواز" : "Passport", icon: QrCode },
+    { href: `/${locale}/memory`, label: isAr ? "الذاكرة" : "Memory", icon: BookHeart },
     { href: `/${locale}/favorites`, label: dict.nav.favorites, icon: Heart },
     { href: `/${locale}/inquiries`, label: dict.nav.inquiries, icon: MessageSquare },
   ];
@@ -47,30 +47,30 @@ export function Navbar({ locale }: { locale: Locale }) {
   const roleLinks = [
     ...(user?.role === "artisan" || !user
       ? [
-          { href: `/${locale}/artisan/onboarding`, label: dict.nav.onboarding },
-          { href: `/${locale}/artisan/dashboard`, label: dict.nav.artisanPortal },
+          { href: `/${locale}/artisan/onboarding`, label: isAr ? "أضف حرفة" : "List Craft" },
+          { href: `/${locale}/artisan/dashboard`, label: isAr ? "بوابة الحرفي" : "Studio" },
         ]
       : []),
     ...(user?.role === "organizer" || !user
       ? [
-          { href: `/${locale}/organizer/dashboard`, label: dict.nav.organizer },
-          { href: `/${locale}/organizer/impact`, label: isAr ? "محاكي الأثر" : "Impact Sim" },
+          { href: `/${locale}/organizer/dashboard`, label: isAr ? "المنظمون" : "Organizer" },
+          { href: `/${locale}/organizer/impact`, label: isAr ? "محاكي الأثر" : "Impact" },
         ]
       : []),
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand/80 bg-ivory/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
-        <Link href={`/${locale}`} className="group flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-palm text-ivory shadow-sm transition-transform group-hover:scale-105">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5 lg:px-6">
+        <Link href={`/${locale}`} className="group flex shrink-0 items-center gap-2">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-palm text-ivory shadow-sm transition-transform group-hover:scale-105">
             <span className="font-serif text-lg font-bold">أ</span>
           </div>
-          <div className="leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="font-serif text-lg font-bold text-charcoal">ATHAR AI</span>
+          <div className="leading-tight whitespace-nowrap">
+            <div className="flex items-center gap-1">
+              <span className="font-serif text-base font-bold text-charcoal sm:text-lg">ATHAR AI</span>
               <span className="text-gold">|</span>
-              <span className="font-serif text-lg font-bold text-palm">أثر</span>
+              <span className="font-serif text-base font-bold text-palm sm:text-lg">أثر</span>
             </div>
             <p className="hidden text-[11px] text-charcoal-muted sm:block">
               {isAr ? "واحة ليوا · الظفرة" : "Liwa Oasis · Al Dhafra"}
@@ -88,13 +88,13 @@ export function Navbar({ locale }: { locale: Locale }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                   active
                     ? "bg-palm text-ivory"
                     : "text-charcoal hover:bg-sand-light/80 hover:text-palm"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -102,7 +102,7 @@ export function Navbar({ locale }: { locale: Locale }) {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <div className="hidden items-center gap-1 lg:flex">
             {roleLinks.map((item) => {
               const active = pathname.startsWith(item.href);
@@ -111,7 +111,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
                     active
                       ? "border-terracotta bg-terracotta text-ivory"
                       : "border-sand-dark/60 bg-white text-charcoal hover:border-palm hover:text-palm"
@@ -125,28 +125,28 @@ export function Navbar({ locale }: { locale: Locale }) {
 
           <Link
             href={switchedPath}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-sand-dark/70 bg-white px-2.5 py-1.5 text-xs font-semibold text-charcoal transition-colors hover:bg-sand-light"
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-sand-dark/70 bg-white px-2.5 py-1.5 text-xs font-semibold text-charcoal transition-colors hover:bg-sand-light"
           >
-            <Globe className="h-3.5 w-3.5 text-palm" />
+            <Globe className="h-3.5 w-3.5 shrink-0 text-palm" />
             <span>{dict.nav.switchLang}</span>
           </Link>
 
           {user ? (
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 onClick={() => setOpenAuthModal(true)}
-                className="hidden min-h-[36px] items-center gap-1.5 rounded-lg border border-palm/25 bg-palm/10 px-2.5 py-1.5 text-xs font-medium text-palm sm:inline-flex"
+                className="hidden min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-palm/25 bg-palm/10 px-2.5 py-1.5 text-xs font-medium text-palm sm:inline-flex"
                 title={user.email}
               >
-                <UserCircle className="h-4 w-4" />
-                <span className="max-w-[96px] truncate">{user.full_name.split(" (")[0]}</span>
+                <UserCircle className="h-4 w-4 shrink-0" />
+                <span className="max-w-[92px] truncate">{user.full_name.split(" (")[0]}</span>
                 <span className="rounded bg-palm px-1.5 py-0.5 text-[10px] uppercase text-ivory">
                   {user.role}
                 </span>
               </button>
               <button
                 onClick={logout}
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-sand-dark/60 bg-white p-2 text-charcoal hover:bg-sand-light"
+                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg border border-sand-dark/60 bg-white p-2 text-charcoal hover:bg-sand-light"
                 title={dict.nav.signOut}
                 aria-label={dict.nav.signOut}
               >
@@ -156,9 +156,9 @@ export function Navbar({ locale }: { locale: Locale }) {
           ) : (
             <button
               onClick={() => setOpenAuthModal(true)}
-              className="btn-primary !min-h-[36px] !px-3.5 !py-1.5 !text-xs"
+              className="btn-primary !min-h-[36px] shrink-0 whitespace-nowrap !px-3 !py-1.5 !text-xs"
             >
-              <UserCircle className="h-4 w-4" />
+              <UserCircle className="h-4 w-4 shrink-0" />
               <span>{dict.nav.signIn}</span>
             </button>
           )}

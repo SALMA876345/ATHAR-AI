@@ -41,9 +41,17 @@ test.describe("ATHAR AI Phase 2 — Real Browser End-to-End Journeys & Visual Au
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/en");
     await expect(page.getByRole("button", { name: "Toggle Menu" })).toBeVisible();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "03-landing-mobile.png"), fullPage: false });
+
+    // Capture Marketplace (desktop + mobile) to complete all 12 critical pages!
+    await page.goto("/en/marketplace");
+    await expect(page.getByText(/Browse Local Emirati Handicrafts/i)).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "13-marketplace-mobile.png"), fullPage: false });
     await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "03b-marketplace-desktop.png"), fullPage: false });
   });
 
   test("2. Explainable AI Discovery (Budget Guardrail + Prompt-Injection Neutralization)", async ({ page }) => {

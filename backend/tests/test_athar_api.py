@@ -600,3 +600,41 @@ def test_phase3_agent_allowlist_step_limit_selective_tools_and_feedback(client: 
             db.commit()
 
 
+def test_demo_reset_preserves_genuine_participant_feedback(client: TestClient):
+    from app.database import SessionLocal
+    from app.models.entities import ParticipantFeedback
+
+    r_fb = client.post(
+        "/api/v1/feedback",
+        json={
+            "participant_code": "RESET-PRESERVE-CHECK",
+            "participant_role": "artisan",
+            "locale": "ar",
+            "consent_given": True,
+            "ease_of_navigation": 4,
+            "clarity_of_solution": 5,
+            "ease_of_onboarding": 4,
+            "discovery_usefulness": 5,
+            "post_festival_saving_usefulness": 5,
+            "likelihood_to_use": 4,
+            "most_valuable_feature": "Reset persistence check",
+        },
+    )
+    assert r_fb.status_code == 201
+    fb_id = r_fb.json()["id"]
+
+    # Execute full demo reset and verify genuine participant feedback survives intact
+    seed_database(reset=True)
+
+    summary_after_reset = client.get("/api/v1/feedback/summary").json()
+    assert summary_after_reset["genuine_responses_count"] >= 1
+    with SessionLocal() as db:
+        persisted = db.get(ParticipantFeedback, fb_id)
+        assert persisted is not None
+        assert persisted.participant_code == "RESET-PRESERVE-CHECK"
+        # Clean up test row so production/demo genuine table remains strictly at 0
+        db.delete(persisted)
+        db.commit()
+
+
+

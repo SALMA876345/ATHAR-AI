@@ -58,3 +58,20 @@ Kept in `data/evaluation/latest_results.json` for audit transparency:
 - Baseline A (Keyword): `P@5 = 0.4308`, `R@5 = 0.5618`, `nDCG@5 = 0.6604`, Budget Violations `38.62%`
 - Baseline B (Structured): `P@5 = 0.7214`, `R@5 = 0.6936`, `nDCG@5 = 0.6774`, Budget Violations `0.00%`
 - ATHAR Hybrid (Phase 1): `P@5 = 0.7504` (variable denom.), `R@5 = 0.8116`, `nDCG@5 = 0.9150`, Budget Violations `0.00%`
+
+---
+
+## 5. Final Release Scientific Audit & Frozen 30-Query Truly Unseen Benchmark (`frozen_unseen_30q_results.json`)
+
+1. **Audit Clarifications on Phase 2–3 Fairness Metrics:**
+   - Phase 2's `0.1601` was **unweighted count Gini**; Phase 3's `0.1603` was **position-weighted exposure Gini** ($1/\log_2(\text{rank}+1)$) on the exact same 65-query set.
+   - The previously cited `-14.8%` reduction used Phase 2's flawed static-view position-weighted Gini (`0.1603`) as denominator (`(0.1366 - 0.1603)/0.1603 = -14.78%`). Relative to the clean 0% no-balancing baseline (`0.1546`), the full 65-query reduction is `-11.64%`, and on the `h26..h65` subset (`0.1209 -> 0.1183`), `-2.15%`.
+   - Because `h26..h65` had already been evaluated in Phase 2 (`heldout_queries.json`), it is **not** described as completely unseen.
+2. **Fresh Frozen 30-Query Unseen Dataset (`data/evaluation/frozen_unseen_30q.json`, Single-Pass, Zero Tuning):**
+   - **Baseline A (Keyword):** `Strict P@5 = 0.3520`, `R@5 = 0.4839`, `nDCG@5 = 0.4745`, `Budget Viol. = 43.64%`, `Unweighted Gini = 0.3610`, `Pos-Weighted Gini = 0.3670`.
+   - **Baseline B (Fair Hard-Constrained BM25):** `Strict P@5 = 0.4160`, `R@5 = 0.6400`, `nDCG@5 = 0.7027`, `Budget Viol. = 0.00%`, `Unweighted Gini = 0.2419`, `Pos-Weighted Gini = 0.2198`.
+   - **ATHAR 0% Balancing:** `Strict P@5 = 0.5680`, `R@5 = 0.8364`, `nDCG@5 = 0.8726`, `No-Match = 66.7%`, `Unweighted Gini = 0.2327`, `Pos-Weighted Gini = 0.1936`, `Median/p95 = 104.6 / 270.5 ms`.
+   - **ATHAR Phase 2 Static Views (10%):** `Strict P@5 = 0.5760`, `R@5 = 0.8444`, `nDCG@5 = 0.8776`, `Unweighted Gini = 0.2385`, `Pos-Weighted Gini = 0.2117` *(+9.3% worse than 0% baseline)*.
+   - **ATHAR Phase 3 Frozen Production (`tol=0.04, α=0.04`):** `Strict P@5 = 0.5680`, `R@5 = 0.8364`, `nDCG@5 = 0.8676` *(−0.0050 relevance tradeoff)*, `No-Match = 66.7%` *(1/3 unseen no-match leaked)*, `Budget Viol. = 0.00%`, `Hallucination = 0.00%`, `Unweighted Gini = 0.1885` *(−19.0% vs 0%)*, `Pos-Weighted Gini = 0.1647` *(−14.9% vs 0%)*, `Median/p95 = 153.1 / 250.4 ms`, `Prompt Injection Detection = 100% (4/4)`.
+
+See [FINAL_BENCHMARK_RESULTS.md](../competition_submission/FINAL_BENCHMARK_RESULTS.md) for the full capability taxonomy and audit table.
