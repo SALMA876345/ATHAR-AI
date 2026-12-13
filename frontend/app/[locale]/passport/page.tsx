@@ -200,7 +200,7 @@ export default function PassportPage({ params }: { params: { locale: string } })
                 ? "انقر على أي جناح أدناه لمحاكاة مسح رمز QR الميداني دون الحاجة لإذن الكاميرا:"
                 : "Click any Liwa artisan booth below to simulate scanning their physical QR plaque without needing camera access:"}
             </p>
-            <div className="mt-4 space-y-2 max-h-80 overflow-y-auto pr-1">
+            <div className="mt-4 max-h-80 space-y-2 overflow-y-auto pe-1">
               {artisans.map((art) => {
                 const already = collectedIds.has(art.id);
                 return (
@@ -282,7 +282,9 @@ export default function PassportPage({ params }: { params: { locale: string } })
                 {isAr ? "لم تجمع أي أختام بعد" : "No stamps collected yet"}
               </p>
               <p className="mt-1 text-xs text-charcoal-muted">
-                {isAr ? "استخدم محاكي QR على اليسار لجمع أول ختم تراثي." : "Use the QR scan simulator to collect your first Liwa heritage stamp."}
+                {isAr
+                  ? "استخدم محاكي QR في بطاقة المحاكاة لجمع أول ختم تراثي."
+                  : "Use the QR scan simulator to collect your first Liwa heritage stamp."}
               </p>
             </div>
           ) : (
@@ -311,7 +313,7 @@ export default function PassportPage({ params }: { params: { locale: string } })
                     </p>
                   </div>
                   <Link
-                    href={`/${locale}/artisans/${st.artisan_slug}`}
+                    href={`/${locale}/artisans/${st.artisan_slug}?ref=passport`}
                     className="btn-secondary mt-4 w-full !py-2 !text-xs"
                   >
                     {isAr ? "العودة لمتجر الحرفي (بعد المهرجان)" : "Revisit Artisan Storefront"}

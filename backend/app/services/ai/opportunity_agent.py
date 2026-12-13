@@ -211,8 +211,21 @@ def run_artisan_opportunity_agent(db: Session, artisan: Artisan) -> Dict[str, An
                 }
             )
 
-        # Incomplete bilingual descriptions
-        if len((p.description_en or "").strip()) < 35 or len((p.description_ar or "").strip()) < 35:
+        # Incomplete bilingual descriptions (only draft the specific incomplete language!)
+        en_short = len((p.description_en or "").strip()) < 35
+        ar_short = len((p.description_ar or "").strip()) < 35
+        if en_short or ar_short:
+            draft_updates: Dict[str, Any] = {}
+            if en_short:
+                draft_updates["description_en"] = (
+                    ((p.description_en or "").strip() + " " if (p.description_en or "").strip() else "")
+                    + f"Handcrafted {cat_en.lower()} from {artisan.village}, Liwa Oasis."
+                )
+            if ar_short:
+                draft_updates["description_ar"] = (
+                    ((p.description_ar or "").strip() + " " if (p.description_ar or "").strip() else "")
+                    + f"قطعة {cat_ar} مصنوعة يدوياً من {artisan.village} في واحة ليوا."
+                )
             opportunities.append(
                 {
                     "id": f"opp-bilingual-{p.id}",
@@ -232,12 +245,34 @@ def run_artisan_opportunity_agent(db: Session, artisan: Artisan) -> Dict[str, An
                     ),
                     "requires_human_approval": True,
                     "can_auto_apply_draft": True,
-                    "draft_updates": {
-                        "description_en": (p.description_en or "") + f" Handcrafted {cat_en.lower()} from {artisan.village}, Liwa Oasis.",
-                        "description_ar": (p.description_ar or "") + f" قطعة {cat_ar} مصنوعة يدوياً من {artisan.village} في واحة ليوا.",
-                    },
+                    "draft_updates": draft_updates,
                 }
             )
+
+    # Surface visitor demand insight from Tool 4 when bilingual search activity exists
+    if recent_queries and products:
+        ar_pct = round((bilingual_ar_queries / max(len(recent_queries), 1)) * 100)
+        opportunities.append(
+            {
+                "id": f"opp-demand-{artisan.id}",
+                "priority": "low",
+                "type": "visitor_demand_signal",
+                "product_id": products[0].id,
+                "title_en": f"Bilingual visitor demand insight ({ar_pct}% Arabic queries recently)",
+                "title_ar": f"مؤشر طلب الزوار ثنائي اللغة ({ar_pct}٪ استفسارات عربية مؤخراً)",
+                "evidence_en": (
+                    f"Of the last {len(recent_queries)} recorded discovery queries, {bilingual_ar_queries} ({ar_pct}%) "
+                    "were in Arabic. Keeping Arabic craft terms (such as خوص، سدو، تمور ليوا) clear in your tags boosts discovery."
+                ),
+                "evidence_ar": (
+                    f"من بين آخر {len(recent_queries)} عملية بحث مسجلة، كانت {bilingual_ar_queries} ({ar_pct}٪) باللغة العربية. "
+                    "إبقاء المصطلحات الحرفية العربية واضحة في الوسوم يعزز ظهور منتجاتك."
+                ),
+                "requires_human_approval": False,
+                "can_auto_apply_draft": False,
+                "draft_updates": None,
+            }
+        )
 
     if not opportunities and products:
         opportunities.append(

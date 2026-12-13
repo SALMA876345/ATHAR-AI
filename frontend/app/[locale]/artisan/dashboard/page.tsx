@@ -44,7 +44,7 @@ interface AgentResponse {
 export default function ArtisanDashboardPage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
   const isAr = locale === "ar";
-  const { user, setOpenAuthModal } = useAuth();
+  const { user, loading: authLoading, setOpenAuthModal } = useAuth();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
@@ -75,8 +75,16 @@ export default function ArtisanDashboardPage({ params }: { params: { locale: str
   }, [user]);
 
   useEffect(() => {
-    loadAll();
-  }, [loadAll]);
+    if (!authLoading) loadAll();
+  }, [authLoading, loadAll]);
+
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12">
+        <div className="h-64 animate-pulse rounded-3xl bg-sand-light/70" />
+      </div>
+    );
+  }
 
   const runOpportunityAgent = async () => {
     setAgentBusy(true);

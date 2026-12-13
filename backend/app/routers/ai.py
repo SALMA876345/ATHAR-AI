@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models.entities import Artisan, User
 from app.schemas.api import (
@@ -16,7 +17,7 @@ from app.schemas.api import (
     OpportunityApplyRequest,
 )
 from app.security.auth import get_current_user, get_optional_user, record_audit_log, require_roles
-from app.security.sanitizer import validate_and_build_upload_path
+from app.security.sanitizer import read_upload_bounded, validate_and_build_upload_path
 from app.services.ai.onboarding_service import analyze_onboarding_input
 from app.services.ai.opportunity_agent import apply_approved_opportunity_draft, run_artisan_opportunity_agent
 from app.services.recommendations.discovery_service import recommend_products
@@ -29,7 +30,7 @@ router = APIRouter(tags=["AI & Discovery"])
 @router.post("/ai/onboarding/analyze", response_model=OnboardingAnalysisResponse)
 def onboarding_analyze(
     payload: OnboardingAnalyzeRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles("artisan", "organizer")),
     db: Session = Depends(get_db),
 ):
     return analyze_onboarding_input(db, payload, user_id=user.id)
@@ -39,9 +40,9 @@ def onboarding_analyze(
 async def transcribe_voice_note(
     file: UploadFile = File(...),
     language_hint: str = Form("ar"),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles("artisan", "organizer")),
 ):
-    content = await file.read()
+    content = await read_upload_bounded(file, settings.max_upload_size_mb * 1024 * 1024)
     target_path, relative_key, _ = validate_and_build_upload_path(
         original_filename=file.filename or "voice.webm",
         content_type=file.content_type or "audio/webm",

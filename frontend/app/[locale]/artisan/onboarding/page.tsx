@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -64,13 +64,21 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
   const { user, setOpenAuthModal } = useAuth();
 
   // Step 1 Inputs
-  const [artisanName, setArtisanName] = useState(user?.full_name.split(" (")[0] || "Umm Rashid Khoos Workshop");
+  const [artisanName, setArtisanName] = useState("Umm Rashid Khoos Workshop");
   const [rawDescription, setRawDescription] = useState("");
   const [priceAed, setPriceAed] = useState("");
   const [imageUrl, setImageUrl] = useState("/images/crafts/palm-weaving.png");
   const [uploading, setUploading] = useState(false);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceNoteStatus, setVoiceNoteStatus] = useState("");
+  const [categoryOverride, setCategoryOverride] = useState<string>("");
+
+  useEffect(() => {
+    if (user?.full_name) {
+      setArtisanName(user.full_name.split(" (")[0]);
+    }
+  }, [user]);
 
   // Step 2 AI Review & Human Editable Draft
   const [analysis, setAnalysis] = useState<AnalysisPayload | null>(null);
@@ -115,6 +123,34 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
       setError(err instanceof Error ? err.message : "Image upload failed");
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!user) {
+      setOpenAuthModal(true);
+      return;
+    }
+    setUploadingAudio(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("language_hint", locale);
+      const res = await apiFetch<{ transcript: string; provider_used: string; notice: string }>("/ai/transcribe", {
+        method: "POST",
+        body: form,
+      });
+      if (res.transcript) {
+        setRawDescription((prev) => (prev ? `${prev} ${res.transcript}` : res.transcript));
+      }
+      setVoiceNoteStatus(`${res.notice} (${res.provider_used})`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Audio transcription upload failed");
+    } finally {
+      setUploadingAudio(false);
     }
   };
 
@@ -183,7 +219,7 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
           raw_description: rawDescription,
           price_aed: priceAed && Number(priceAed) > 0 ? Number(priceAed) : null,
           image_url: imageUrl,
-          category_hint: category,
+          category_hint: categoryOverride || null,
           locale,
           force_manual: forceManual,
         }),
@@ -404,7 +440,7 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
                     <label className="text-xs font-semibold">
                       {isAr ? "صف المنتج بصوتك العربي أو بالكتابة" : "Describe Craft (Arabic Voice Dictation or Text)"}
                     </label>
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
                         onClick={handleBrowserArabicDictation}
@@ -415,16 +451,35 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
                         {listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
                         <span>{listening ? (isAr ? "يستمع..." : "Listening...") : isAr ? "إملاء صوتي عربي" : "Arabic Voice"}</span>
                       </button>
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-sand bg-white px-2.5 py-1 text-[11px] font-medium text-charcoal hover:bg-sand-light">
+                        <Upload className="h-3 w-3 text-palm" />
+                        <span>{uploadingAudio ? "..." : isAr ? "رفع تسجيل صوتي" : "Audio File"}</span>
+                        <input type="file" accept="audio/*" onChange={handleAudioUpload} className="hidden" />
+                      </label>
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          setCategoryOverride("");
                           setRawDescription(
                             "سلة خوص يدوية مصنوعة من سعف نخيل واحة ليوا لتقديم التمور والضيافة الإماراتية، بحجم متوسط ومقبضين مجدولين."
-                          )
-                        }
+                          );
+                          if (!priceAed) setPriceAed("125");
+                        }}
                         className="rounded-lg border border-sand bg-ivory px-2.5 py-1 text-[11px] font-medium text-charcoal hover:bg-sand-light"
                       >
-                        {isAr ? "إدراج مثال عربي" : "Load Arabic Sample"}
+                        {isAr ? "مثال خوص سريع" : "Quick Khoos Sample"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCategoryOverride("");
+                          setImageUrl("/images/crafts/sadu-textiles.png");
+                          setRawDescription("وسادة مجلس منسوجة يدوياً بنقش السدو التراثي من صوف طبيعي بألوان الصحراء.");
+                          if (!priceAed) setPriceAed("145");
+                        }}
+                        className="rounded-lg border border-sand bg-ivory px-2.5 py-1 text-[11px] font-medium text-charcoal hover:bg-sand-light"
+                      >
+                        {isAr ? "مثال سدو سريع" : "Quick Sadu Sample"}
                       </button>
                     </div>
                   </div>
@@ -629,7 +684,7 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
                 />
                 <span className="leading-relaxed text-charcoal">
                   <strong className="text-palm">
-                    <ShieldCheck className="mr-1 inline h-4 w-4" />
+                    <ShieldCheck className="me-1 inline h-4 w-4" />
                     {isAr ? "تأكيد الحرفي الإلزامي:" : "Mandatory Artisan Confirmation:"}
                   </strong>{" "}
                   {isAr

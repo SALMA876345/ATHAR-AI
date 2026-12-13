@@ -34,8 +34,14 @@ export default function ArtisanStorefrontPage({
   const [openGeneralInquiry, setOpenGeneralInquiry] = useState(false);
 
   useEffect(() => {
+    const refParam =
+      typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ref") : null;
+    const channel =
+      refParam && ["passport", "memory", "favorites"].includes(refParam)
+        ? "post_festival"
+        : "storefront";
     apiFetch<ArtisanDetailPayload>(
-      `/artisans/${params.slug}?locale=${locale}&session_id=${getSessionId()}&channel=post_festival`
+      `/artisans/${params.slug}?locale=${locale}&session_id=${getSessionId()}&channel=${channel}`
     )
       .then(async (res) => {
         setData(res);

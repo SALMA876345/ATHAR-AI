@@ -7,14 +7,15 @@ Built for the **Tatweer Hackathon — Community Track**.
 
 ---
 
-## Key Features
+## Key Features (Phase 1 + Phase 2 Competition Innovations)
 
-- **Core Feature A — Multimodal Artisan Onboarding (`/[locale]/artisan/onboarding`):** Upload a craft photo, dictate in Arabic or type brief notes, confirm your price, inspect AI-drafted bilingual copy separated cleanly from confirmed facts, edit freely, and publish only after mandatory human confirmation. Works seamlessly with Gemini API, local Ollama, or built-in local structured fallback / manual mode.
-- **Core Feature B — Explainable Bilingual Visitor Discovery (`/[locale]/discover` & `/[locale]/marketplace`):** Natural-language Arabic, English, and mixed queries with pre-ranking hard budget constraints (`0%` budget violations), `0%` product hallucination, prompt-injection defense, normalized 4-factor hybrid scoring (`50%` Semantic + `25%` Category + `15%` Budget + `10%` Fair Exposure Equity), and bilingual explanations.
-- **Core Feature C — Digital Heritage Passport (`/[locale]/passport`):** Functional SVG QR codes for every artisan, local booth QR scan simulator (works without camera permissions), manual short-code entry, duplicate stamp prevention, and visit history linking back to persistent storefronts.
-- **Core Feature D — Beyond the Festival (`/[locale]/favorites`, `/[locale]/inquiries`, `/[locale]/artisans/[slug]`):** Visitors save artisans/crafts during a festival and return afterward to submit tracked purchase inquiries; artisans manage availability and reply directly from their dashboard.
-- **Core Feature E — Organizer Economic Intelligence Dashboard (`/[locale]/organizer/dashboard`):** Live SQLite event aggregation with conversion funnel, village exposure distribution, normalized Shannon Exposure Equity Index, explicit **Seeded Demo vs. Live Session** toggle, and honest 4-tier impact methodology.
-- **Core Feature F — Artisan Opportunity Agent (`/[locale]/artisan/dashboard`):** Structured 4-tool agent that audits storefront completeness, visibility, and unanswered inquiries, prepares human-approved draft improvements, and strictly prohibits autonomous price edits (`HTTP 403`).
+- **Core Feature A — Multimodal Artisan Onboarding (`/[locale]/artisan/onboarding`):** Minimal-typing craft listing with photo upload, Arabic voice dictation / audio upload (`/api/v1/ai/transcribe`), explicit price confirmation, strict separation of confirmed facts vs. AI suggestions, and mandatory human confirmation.
+- **Core Feature B — Explainable Bilingual Visitor Discovery (`/[locale]/discover` & `/[locale]/marketplace`):** Natural Arabic, English, and mixed queries with pre-ranking hard AED budget constraints (`0%` violations), `0%` product hallucination, `100%` prompt-injection defense (12/12 held-out cases), and transparent 4-factor hybrid scoring (`50%` Semantic + `25%` Category + `15%` Budget + `10%` Fair Exposure Equity).
+- **Innovation A — ATHAR Journey (`/[locale]/journey`):** Constrained cultural itinerary planner respecting visitor time, AED budget, craft/cultural interests, accessibility preferences, and village exposure fairness on an explicitly labeled demo festival layout — integrated with Heritage Passport stamps and saved journeys.
+- **Core Feature C — Digital Heritage Passport (`/[locale]/passport`):** Functional SVG QR codes for every artisan, local booth QR scan simulator, manual short-code entry, and duplicate stamp prevention.
+- **Innovation B — ATHAR Memory (`/[locale]/memory`):** Grounded 5-step post-festival Cultural Memory Agent reading real database stamps, saved artisans, favorite products, and journeys, verifying live catalog availability, and surfacing evidence-backed follow-up inquiries with visitor privacy/history controls.
+- **Core Feature D & F — Beyond the Festival & Artisan Opportunity Agent (`/[locale]/inquiries`, `/[locale]/artisan/dashboard`):** Persistent post-festival purchase inquiries plus an auditable 4-tool Opportunity Agent that prepares human-approved bilingual copy improvements while prohibiting autonomous price changes (`HTTP 403`).
+- **Core Feature E & Innovation C — Organizer Intelligence & ATHAR Impact Simulator (`/[locale]/organizer/dashboard`, `/[locale]/organizer/impact`):** Real SQLite event aggregation (conversion funnel, Shannon Equity, Gini Exposure Concentration, Artisan Coverage, live-vs-seeded toggle) strictly separated from our zero-double-counting **ATHAR Impact** scenario simulator (Conservative/Moderate/Optimistic presets + ±20% Sensitivity Analysis).
 
 ---
 
@@ -82,12 +83,12 @@ Executed over **45 labeled synthetic queries** (English, Arabic, mixed, budget r
 
 ## Documentation Index
 
-- [System Architecture & API Contract](docs/ARCHITECTURE.md)
-- [AI Methodology & Scoring Math](docs/AI_METHODOLOGY.md)
-- [Problem Research & Competitive Analysis](docs/RESEARCH.md)
-- [Reproducible Evaluation Report](docs/EVALUATION.md)
-- [Economic Impact & SDG Framework](docs/IMPACT_FRAMEWORK.md)
-- [Security & Responsible AI](docs/SECURITY.md)
-- [5-Minute Demo & 3-Minute Video Scripts](docs/DEMO_SCRIPT.md)
-- [Competition Submission & 10-Slide Pitch Deck](docs/SUBMISSION.md)
-- [Task Board](TASKS.md) & [Development Log](DEVELOPMENT_LOG.md)
+- [Phase 1 Independent Technical Audit](PHASE_1_INDEPENDENT_AUDIT.md) · [Final Phase 2 Audit](docs/FINAL_AUDIT.md)
+- [Phase 2 Innovations (Journey, Memory, Impact)](docs/INNOVATION.md)
+- [Economic Continuity Simulation Formulas](docs/IMPACT_SIMULATION.md)
+- [Recommendation Fairness & Gini Analysis](docs/RECOMMENDATION_FAIRNESS.md)
+- [Independent Scientific Evaluation (45 Phase 1 + 65 Phase 2 Held-Out + Ablations)](docs/EVALUATION.md)
+- [Competitor Analysis & Tatweer Challenge Research](docs/COMPETITOR_ANALYSIS.md) · [Validation Plan & Questionnaires](docs/VALIDATION_PLAN.md)
+- [System Architecture & API Contract](docs/ARCHITECTURE.md) · [AI Methodology](docs/AI_METHODOLOGY.md) · [Security & Responsible AI](docs/SECURITY.md)
+- [5-Minute Demo & 3-Minute Video Scripts](docs/DEMO_SCRIPT.md) · [Competition Submission & 10-Slide Pitch Deck](docs/SUBMISSION.md)
+- [Real Desktop & Mobile Screenshots](docs/screenshots/) · [Phase 2 Task Board](PHASE_2_TASKS.md) · [Phase 2 Execution Log](PHASE_2_LOG.md)

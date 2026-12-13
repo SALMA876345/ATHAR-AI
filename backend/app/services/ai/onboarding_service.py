@@ -102,7 +102,7 @@ def _resolve_local_image(image_url: Optional[str]) -> Optional[Path]:
         return None
     rel = image_url.removeprefix("/uploads/").lstrip("/")
     candidate = (settings.upload_path / rel).resolve()
-    if str(candidate).startswith(str(settings.upload_path.resolve())) and candidate.exists():
+    if candidate.is_relative_to(settings.upload_path.resolve()) and candidate.exists():
         return candidate
     return None
 

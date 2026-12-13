@@ -93,13 +93,13 @@ export default function HomePage({ params }: { params: { locale: string } }) {
                 <Sparkles className="h-4 w-4" />
                 <span>{dict.hero.ctaDiscover}</span>
               </Link>
-              <Link href={`/${locale}/marketplace`} className="btn-secondary !px-6 !py-3">
+              <Link href={`/${locale}/journey`} className="btn-terracotta !px-6 !py-3">
+                <Compass className="h-4 w-4" />
+                <span>{isAr ? "خطّط رحلتك الثقافية (رحلة أثر)" : "Plan Cultural Journey"}</span>
+              </Link>
+              <Link href={`/${locale}/marketplace`} className="btn-secondary !px-5 !py-3">
                 <Store className="h-4 w-4 text-palm" />
                 <span>{dict.hero.ctaMarketplace}</span>
-              </Link>
-              <Link href={`/${locale}/artisan/onboarding`} className="btn-terracotta !px-5 !py-3">
-                <span>{dict.hero.ctaOnboard}</span>
-                <ArrowIcon className="h-4 w-4" />
               </Link>
             </div>
 
@@ -142,7 +142,73 @@ export default function HomePage({ params }: { params: { locale: string } }) {
       </section>
 
       {/* Four Core Pillars */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        {/* Phase 2 Flagship Innovations Banner */}
+        <div className="mb-14 rounded-3xl border border-gold/60 bg-white p-6 shadow-soft sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-terracotta">
+                {isAr ? "ابتكارات أثر المتكاملة" : "INTEGRATED COMMUNITY CONTINUITY SUITE"}
+              </span>
+              <h2 className="mt-1 font-serif text-2xl font-bold text-charcoal sm:text-3xl">
+                {isAr
+                  ? "رحلة أثر · ذاكرة أثر · محاكي الأثر الاقتصادي"
+                  : "ATHAR Journey · ATHAR Memory · ATHAR Impact"}
+              </h2>
+            </div>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <Link
+              href={`/${locale}/journey`}
+              className="group rounded-2xl border border-sand bg-ivory p-5 transition-all hover:border-palm hover:shadow-card"
+            >
+              <span className="text-[11px] font-bold uppercase tracking-wider text-palm">
+                {isAr ? "الابتكار الأول" : "INNOVATION A"}
+              </span>
+              <h3 className="mt-1 font-serif text-xl font-bold text-charcoal group-hover:text-palm">
+                {isAr ? "رحلة أثر — مخطط المسار الثقافي" : "ATHAR Journey Planner"}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-charcoal-muted">
+                {isAr
+                  ? "مسار مخصص بالذكاء الاصطناعي يحترم وقتك وميزانيتك ويوازن الظهور بين قرى ليوا ويرتبط بجواز التراث."
+                  : "Constrained cultural itinerary optimizer respecting time, AED budget, and village fairness — synced with Heritage Passport."}
+              </p>
+            </Link>
+            <Link
+              href={`/${locale}/memory`}
+              className="group rounded-2xl border border-sand bg-ivory p-5 transition-all hover:border-terracotta hover:shadow-card"
+            >
+              <span className="text-[11px] font-bold uppercase tracking-wider text-terracotta">
+                {isAr ? "الابتكار الثاني" : "INNOVATION B"}
+              </span>
+              <h3 className="mt-1 font-serif text-xl font-bold text-charcoal group-hover:text-terracotta">
+                {isAr ? "ذاكرة أثر — وكيل الذاكرة الثقافية" : "ATHAR Memory Agent"}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-charcoal-muted">
+                {isAr
+                  ? "ألبوم رقمي لما بعد المهرجان يقرأ أختامك وحرفييك المحفوظين ويتحقق من التوفر الحالي ليقترح خطوات تواصل حقيقية."
+                  : "Post-festival cultural keepsake agent grounded in real DB records, verifying live availability and follow-up opportunities."}
+              </p>
+            </Link>
+            <Link
+              href={`/${locale}/organizer/impact`}
+              className="group rounded-2xl border border-sand bg-ivory p-5 transition-all hover:border-palm hover:shadow-card"
+            >
+              <span className="text-[11px] font-bold uppercase tracking-wider text-palm">
+                {isAr ? "الابتكار الثالث" : "INNOVATION C"}
+              </span>
+              <h3 className="mt-1 font-serif text-xl font-bold text-charcoal group-hover:text-palm">
+                {isAr ? "محاكي الأثر الاقتصادي (أثر)" : "ATHAR Impact Simulator"}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-charcoal-muted">
+                {isAr
+                  ? "نموذج شفاف بلا احتساب مزدوج يقارن المهرجان الموسمي بالاستمرارية الرقمية مع تحليل الحساسية."
+                  : "Transparent, zero-double-counting scenario simulator comparing festival-only vs. digital continuity with sensitivity analysis."}
+              </p>
+            </Link>
+          </div>
+        </div>
+
         <div className="max-w-3xl">
           <h2 className="font-serif text-3xl font-bold text-charcoal">{dict.pillars.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-charcoal-muted sm:text-base">

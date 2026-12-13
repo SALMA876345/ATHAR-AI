@@ -343,3 +343,125 @@ def test_favorites_inquiries_opportunity_agent_and_analytics_aggregation(client:
     org_data = r_org.json()
     assert org_data["data_transparency"]["live_session_events"] > 0
     assert org_data["kpis"]["purchase_inquiries"] >= 1
+    assert "gini_exposure_concentration" in org_data["kpis"]
+    assert "artisan_exposure_coverage" in org_data["kpis"]
+
+
+def test_phase2_p0_security_fixes(client: TestClient):
+    visitor_token = _login(client, "visitor@athar-demo.ae")
+    artisan_token = _login(client, "artisan@athar-demo.ae")
+
+    # Visitor blocked from artisan AI onboarding & media uploads
+    r_vis_ai = client.post(
+        "/api/v1/ai/onboarding/analyze",
+        headers={"Authorization": f"Bearer {visitor_token}"},
+        json={"artisan_name": "Visitor Attempt", "raw_description": "test", "locale": "en"},
+    )
+    assert r_vis_ai.status_code == 403
+
+    # Audio upload path matches /uploads/audio/... (fixes Phase 1 audio/audios 404 bug)
+    r_aud = client.post(
+        "/api/v1/media/upload",
+        headers={"Authorization": f"Bearer {artisan_token}"},
+        files={"file": ("voice.wav", b"RIFF0000WAVEfmt ", "audio/wav")},
+        data={"media_kind": "audio"},
+    )
+    assert r_aud.status_code == 200
+    assert r_aud.json()["file_url"].startswith("/uploads/audio/")
+
+    # Public analytics endpoint rejects spoofed system events and invalid FKs cleanly
+    r_spoof = client.post("/api/v1/analytics/event", json={"event_type": "inquiry_create"})
+    assert r_spoof.status_code == 403
+
+    r_bad_fk = client.post("/api/v1/analytics/event", json={"event_type": "product_view", "product_id": 999999})
+    assert r_bad_fk.status_code == 404
+
+    # Unsafe javascript: image_url rejected
+    r_xss = client.post(
+        "/api/v1/products",
+        headers={"Authorization": f"Bearer {artisan_token}"},
+        json={
+            "title_en": "XSS Image Test",
+            "title_ar": "اختبار أمان",
+            "description_en": "Testing unsafe image URL rejection.",
+            "description_ar": "اختبار رفض الروابط غير الآمنة.",
+            "category": "pottery",
+            "price_aed": 100.0,
+            "image_url": "javascript:alert(1)",
+            "human_confirmed": True,
+        },
+    )
+    assert r_xss.status_code == 400
+
+
+def test_phase2_journey_memory_and_impact_innovations(client: TestClient):
+    visitor_token = _login(client, "visitor@athar-demo.ae")
+    vis_headers = {"Authorization": f"Bearer {visitor_token}"}
+
+    # Innovation A: ATHAR Journey planner strictly respects budget & time
+    r_plan = client.post(
+        "/api/v1/journey/plan",
+        headers=vis_headers,
+        json={
+            "available_minutes": 75,
+            "budget_aed": 280.0,
+            "product_interests": ["palm_frond_weaving", "pottery", "sadu_textiles"],
+            "cultural_interests": ["oasis_palm_heritage", "bedouin_weaving"],
+            "preferred_stops": 3,
+            "accessibility_step_free": True,
+        },
+    )
+    assert r_plan.status_code == 200
+    plan = r_plan.json()
+    assert plan["summary"]["stops_planned"] >= 1
+    assert plan["summary"]["total_estimated_minutes"] <= 75
+    assert plan["summary"]["estimated_craft_budget_aed"] <= 280.0
+    assert all(s["featured_product"]["availability_status"] != "out_of_stock" for s in plan["stops"])
+
+    # Save and list journey
+    r_save = client.post("/api/v1/journey/saved", headers=vis_headers, json={"journey": plan})
+    assert r_save.status_code == 201
+    jid = r_save.json()["id"]
+    saved_list = client.get("/api/v1/journey/saved", headers=vis_headers).json()
+    assert any(j["id"] == jid for j in saved_list)
+
+    # Innovation B: ATHAR Memory agent grounded in real DB records
+    r_mem = client.get("/api/v1/memory/me", headers=vis_headers)
+    assert r_mem.status_code == 200
+    mem = r_mem.json()
+    assert len(mem["agent_workflow_log"]) == 5
+    assert mem["stats"]["passport_stamps"] >= 2
+    assert mem["stats"]["saved_journeys"] >= 1
+    assert "recorded digital interactions" in mem["digital_interaction_disclaimer_en"]
+
+    # Clean up saved journey via DELETE
+    r_del_j = client.delete(f"/api/v1/journey/saved/{jid}", headers=vis_headers)
+    assert r_del_j.status_code == 204
+
+    # Innovation C: ATHAR Impact simulator math, bounds, and zero double-counting
+    r_bad_rate = client.post("/api/v1/impact/simulate", json={"artisan_save_rate": 1.5})
+    assert r_bad_rate.status_code == 422
+
+    r_sim = client.post(
+        "/api/v1/impact/simulate",
+        json={
+            "festival_visitors": 40000,
+            "artisan_discovery_rate": 0.25,
+            "artisan_save_rate": 0.20,
+            "post_festival_return_rate": 0.25,
+            "purchase_inquiry_rate": 0.20,
+            "inquiry_to_purchase_conversion": 0.30,
+            "avg_order_value_aed": 150.0,
+            "participating_artisans": 30,
+        },
+    )
+    assert r_sim.status_code == 200
+    sim = r_sim.json()
+    assert sim["is_hypothetical_projection"] is True
+    # Zero double-counting check: saved_relationships <= discoveries - scenario_a_inquiries
+    sc_a = sim["scenario_a_festival_only"]
+    sc_b = sim["scenario_b_athar_continuity"]
+    assert sc_b["saved_relationships"] <= (sc_a["discoveries"] - sc_a["purchase_inquiries"] + 0.01)
+    assert sc_b["hypothetical_economic_value_aed"] > sc_a["hypothetical_economic_value_aed"]
+    assert len(sim["sensitivity_analysis"]) == 6
+

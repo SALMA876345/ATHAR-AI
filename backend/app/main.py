@@ -10,7 +10,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.database import SessionLocal, init_db
-from app.routers import ai, artisans, auth, engagement, products
+from app.routers import ai, artisans, auth, engagement, phase2, products
 from app.security.sanitizer import rate_limiter
 from app.services.ai.providers import resolve_active_provider
 
@@ -68,6 +68,7 @@ app.include_router(artisans.router, prefix=API_PREFIX)
 app.include_router(products.router, prefix=API_PREFIX)
 app.include_router(ai.router, prefix=API_PREFIX)
 app.include_router(engagement.router, prefix=API_PREFIX)
+app.include_router(phase2.router, prefix=API_PREFIX)
 
 
 @app.get(f"{API_PREFIX}/health", tags=["System"])

@@ -8,11 +8,17 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Reques
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.config import settings
 from app.database import get_db
 from app.models.entities import Artisan, Product, ProductMedia, User
 from app.schemas.api import ALLOWED_CATEGORIES, ProductCreateRequest, ProductOut, ProductUpdateRequest
 from app.security.auth import get_current_user, get_optional_user, record_audit_log, require_roles
-from app.security.sanitizer import sanitize_untrusted_text, validate_and_build_upload_path
+from app.security.sanitizer import (
+    read_upload_bounded,
+    sanitize_untrusted_text,
+    validate_and_build_upload_path,
+    validate_safe_media_url,
+)
 from app.services.analytics.analytics_service import log_analytics_event
 from app.services.passport.qr_service import ensure_artisan_qr
 from app.utils.serializers import CATEGORY_LABELS, make_slug, normalize_arabic, serialize_product
@@ -181,7 +187,7 @@ def create_product(
         availability_status=payload.availability_status,
         stock_quantity=payload.stock_quantity,
         dimensions_note=sanitize_untrusted_text(payload.dimensions_note, 160),
-        image_url=payload.image_url or "/images/crafts/palm-weaving.png",
+        image_url=validate_safe_media_url(payload.image_url),
         is_published=payload.is_published,
         human_confirmed=True,
         ai_generated_metadata_json=json.dumps(payload.ai_generated_metadata or {}, ensure_ascii=False),
@@ -233,8 +239,17 @@ def update_product(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only edit your own products.")
 
     data = payload.model_dump(exclude_unset=True)
-    if "category" in data and data["category"] not in ALLOWED_CATEGORIES:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported category.")
+    if "category" in data:
+        data["category"] = str(data["category"]).strip().lower()
+        if data["category"] not in ALLOWED_CATEGORIES:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported category.")
+    if "image_url" in data and data["image_url"] is not None:
+        data["image_url"] = validate_safe_media_url(data["image_url"])
+    if data.get("human_confirmed") is False and (data.get("is_published", product.is_published)):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Published products must remain human-confirmed.",
+        )
 
     for field, val in data.items():
         if field == "tags":
@@ -277,10 +292,10 @@ def delete_product(
 async def upload_media(
     file: UploadFile = File(...),
     media_kind: str = Form("image"),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles("artisan", "organizer")),
     db: Session = Depends(get_db),
 ):
-    content = await file.read()
+    content = await read_upload_bounded(file, settings.max_upload_size_mb * 1024 * 1024)
     target_path, relative_key, normalized_type = validate_and_build_upload_path(
         original_filename=file.filename or "upload.png",
         content_type=file.content_type or "",

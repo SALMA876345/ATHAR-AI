@@ -140,8 +140,9 @@ def extract_budget_and_category(
                     # First concept in list is primary
                     cat_scores[cat] += 2 if c == concepts[0] else 1
         if cat_scores:
-            top_score = cat_scores.most_common(1)[0][1]
-            inferred_categories = [c for c, sc in cat_scores.items() if sc >= max(1, top_score - 1)]
+            ranked_cats = sorted(cat_scores.items(), key=lambda kv: (-kv[1], kv[0]))
+            top_score = ranked_cats[0][1]
+            inferred_categories = [c for c, sc in ranked_cats if sc >= max(1, top_score - 1)]
 
     return {
         "min_budget_aed": min_budget,
@@ -153,12 +154,26 @@ def extract_budget_and_category(
 
 
 def _extract_concepts(normalized_text: str) -> set[str]:
+    """Match craft concepts on token/word boundaries to prevent false substring collisions (e.g. 'set' in 'set price', 'woven' in 'handwoven')."""
     found: set[str] = set()
+    cleaned_tokens = re.sub(r"[^0-9a-zA-Z\u0600-\u06FF]+", " ", normalized_text)
+    padded = f" {cleaned_tokens} "
     for concept, keywords in CONCEPT_LEXICON.items():
         for kw in keywords:
-            if kw in normalized_text:
-                found.add(concept)
-                break
+            if " " in kw:
+                if f" {kw} " in padded:
+                    found.add(concept)
+                    break
+            else:
+                # For Arabic allow common definite prefix الـ; for English require exact word boundary
+                if re.search(r"[\u0600-\u06FF]", kw):
+                    if re.search(rf"(?:^|\s)(?:ال|و|ب|ل)?{re.escape(kw)}(?:\s|$)", padded):
+                        found.add(concept)
+                        break
+                else:
+                    if f" {kw} " in padded:
+                        found.add(concept)
+                        break
     return found
 
 
@@ -289,8 +304,15 @@ def recommend_products(
     req: DiscoveryRequest,
     user_id: Optional[int] = None,
     log_event: bool = True,
+    weights_override: Optional[Dict[str, float]] = None,
 ) -> DiscoveryResponse:
     started = time.perf_counter()
+    active_weights = dict(SCORING_WEIGHTS)
+    if weights_override:
+        active_weights.update(weights_override)
+        w_sum = sum(active_weights.values())
+        if w_sum > 0:
+            active_weights = {k: round(v / w_sum, 4) for k, v in active_weights.items()}
     raw_query = sanitize_untrusted_text(req.query, max_len=600)
     is_injection, matched_rules = detect_prompt_injection(raw_query)
 
@@ -424,10 +446,10 @@ def recommend_products(
             exp_score = round(1.0 / (1.0 + math.log1p(p_views / avg_views)), 4)
 
             final_score = round(
-                SCORING_WEIGHTS["semantic_relevance"] * sem_norm
-                + SCORING_WEIGHTS["category_match"] * cat_score
-                + SCORING_WEIGHTS["budget_compatibility"] * bud_score
-                + SCORING_WEIGHTS["exposure_balance"] * exp_score,
+                active_weights["semantic_relevance"] * sem_norm
+                + active_weights["category_match"] * cat_score
+                + active_weights["budget_compatibility"] * bud_score
+                + active_weights["exposure_balance"] * exp_score,
                 4,
             )
 
@@ -528,7 +550,7 @@ def recommend_products(
         safety_flagged=is_injection,
         safety_notice=safety_notice,
         provider_used="hybrid_bilingual_tfidf_concept_ranker",
-        scoring_weights=SCORING_WEIGHTS,
+        scoring_weights=active_weights,
         total_candidates_after_constraints=len(candidates),
         recommendations=recommendations,
         latency_ms=latency_ms,

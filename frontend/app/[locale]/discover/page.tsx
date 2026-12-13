@@ -180,10 +180,9 @@ export default function DiscoverPage({ params }: { params: { locale: string } })
                 {isAr ? "أوزان الترتيب الهجين الشفافة" : "Transparent Hybrid Weights"}
               </p>
               <p className="mt-2 leading-relaxed text-charcoal-muted">
-                Semantic {Math.round(result.scoring_weights.semantic_relevance * 100)}% · Category{" "}
-                {Math.round(result.scoring_weights.category_match * 100)}% · Budget{" "}
-                {Math.round(result.scoring_weights.budget_compatibility * 100)}% · Exposure Equity{" "}
-                {Math.round(result.scoring_weights.exposure_balance * 100)}%
+                {isAr
+                  ? `الدلالي ${Math.round(result.scoring_weights.semantic_relevance * 100)}٪ · الفئة ${Math.round(result.scoring_weights.category_match * 100)}٪ · الميزانية ${Math.round(result.scoring_weights.budget_compatibility * 100)}٪ · عدالة الظهور ${Math.round(result.scoring_weights.exposure_balance * 100)}٪`
+                  : `Semantic ${Math.round(result.scoring_weights.semantic_relevance * 100)}% · Category ${Math.round(result.scoring_weights.category_match * 100)}% · Budget ${Math.round(result.scoring_weights.budget_compatibility * 100)}% · Exposure Equity ${Math.round(result.scoring_weights.exposure_balance * 100)}%`}
               </p>
             </div>
 

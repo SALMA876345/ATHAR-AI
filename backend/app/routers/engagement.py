@@ -332,12 +332,25 @@ def get_organizer_dashboard_analytics(
     return build_organizer_analytics(db, include_demo=include_demo)
 
 
+SAFE_CLIENT_EVENTS = {"product_view", "artisan_view", "repeat_visit", "post_festival_visit"}
+
+
 @router.post("/analytics/event", status_code=status.HTTP_201_CREATED)
 def track_analytics_event(
     payload: AnalyticsEventCreate,
     user: Optional[User] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
+    if payload.event_type not in SAFE_CLIENT_EVENTS:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="System-derived events (inquiries, stamps, onboarding) are recorded server-side only.",
+        )
+    if payload.artisan_id is not None and not db.get(Artisan, payload.artisan_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Referenced artisan not found.")
+    if payload.product_id is not None and not db.get(Product, payload.product_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Referenced product not found.")
+
     ev = log_analytics_event(
         db,
         event_type=payload.event_type,

@@ -147,8 +147,9 @@ def build_organizer_analytics(db: Session, include_demo: bool = True) -> Dict[st
         {"stage": "replied_completed", "label_en": "Artisan-Replied / Completed", "label_ar": "استفسارات تم الرد عليها / مكتملة", "count": sum(1 for i in filtered_inquiries if i.status in {"replied", "completed"})},
     ]
 
-    # Exposure equity indicator (normalized Shannon entropy 0..1)
-    view_vals = [row["views"] + 1 for row in exposure_distribution]
+    # Exposure equity indicators: Normalized Shannon entropy (0..1, higher=fairer) AND Gini coefficient (0..1, lower=fairer)
+    raw_views = [row["views"] for row in exposure_distribution]
+    view_vals = [v + 1 for v in raw_views]
     total_v = sum(view_vals)
     equity_index = 1.0
     if len(view_vals) > 1 and total_v > 0:
@@ -156,6 +157,19 @@ def build_organizer_analytics(db: Session, include_demo: bool = True) -> Dict[st
         probs = [v / total_v for v in view_vals]
         entropy = -sum(p * math.log(p) for p in probs if p > 0)
         equity_index = round(entropy / math.log(len(view_vals)), 3)
+
+    gini_concentration = 0.0
+    if len(raw_views) > 1 and sum(raw_views) > 0:
+        sorted_v = sorted(raw_views)
+        n = len(sorted_v)
+        cum = sum((2 * (i + 1) - n - 1) * val for i, val in enumerate(sorted_v))
+        gini_concentration = round(cum / (n * sum(sorted_v)), 4)
+
+    artisans_with_views = sum(1 for row in exposure_distribution if row["views"] > 0)
+    artisan_exposure_coverage = round(artisans_with_views / max(len(exposure_distribution), 1), 3)
+    total_raw_views = max(sum(raw_views), 1)
+    for row in exposure_distribution:
+        row["exposure_share_pct"] = round((row["views"] / total_raw_views) * 100, 1)
 
     return {
         "data_transparency": {
@@ -189,6 +203,8 @@ def build_organizer_analytics(db: Session, include_demo: bool = True) -> Dict[st
             "during_festival_inquiries": during_festival_inquiries,
             "post_festival_inquiries": post_festival_inquiries,
             "exposure_equity_index": equity_index,
+            "gini_exposure_concentration": gini_concentration,
+            "artisan_exposure_coverage": artisan_exposure_coverage,
         },
         "funnel": funnel,
         "exposure_distribution": exposure_distribution,

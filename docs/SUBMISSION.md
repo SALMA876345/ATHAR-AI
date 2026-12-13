@@ -1,94 +1,82 @@
-# ATHAR AI | أثر — Competition Submission & Pitch Deck Content
+# ATHAR AI | أثر — Tatweer Hackathon Community Track Submission & Pitch Deck
 
-> **Hackathon Rules Verification Notice:** Official Tatweer Hackathon Community Track submission forms, word limits, and judging rubrics were not directly retrievable in the local offline development environment during build execution. Any competition-specific formatting or portal upload requirements should be verified against the official Tatweer Hackathon participant portal before final submission.
+## 1. Verified Competition Alignment (`tatweerhackathon.com`)
+
+- **Competition:** Tatweer Hackathon (Edition 2) — **Community Track (Track 2: *From Visitors to Opportunity*)**
+- **Target Region:** Liwa Oasis, Al Dhafra, Abu Dhabi, UAE (Live Demo Day: Dec 26, Mezaira'a, Liwa)
+- **Milestone Readiness:**
+  - **Milestone 3 (Dec 15 — Working Core + Test with ≥ 2 Real People):** Working full-stack core is complete and verified; ready-to-execute bilingual artisan & visitor field test protocol is provided in [docs/VALIDATION_PLAN.md](VALIDATION_PLAN.md) (no fabricated interviews).
+  - **Final Submission (Dec 19 — Complete MVP + Proof):** Full working MVP, Playwright browser E2E proofs, desktop/mobile screenshots (`docs/screenshots/`), 65-query held-out scientific evaluation, and independent audit complete.
 
 ---
 
-## 1. Competition Submission Description (Ready to Paste)
+## 2. Architecture Overview Diagram
+
+```mermaid
+flowchart TB
+    subgraph FE["Next.js Bilingual Frontend (EN LTR & AR RTL — 127.0.0.1:3000)"]
+        H["Landing + Marketplace + Artisans"]
+        D["AI Discovery Assistant"]
+        J["ATHAR Journey Planner"]
+        P["Digital Heritage Passport + QR"]
+        M["ATHAR Memory Agent"]
+        O["Artisan Onboarding + Studio + Opportunity Agent"]
+        ORG["Organizer Analytics + ATHAR Impact Simulator"]
+    end
+
+    subgraph BE["FastAPI REST API + Server-Side RBAC (127.0.0.1:8000/api/v1)"]
+        SEC["PBKDF2 + HS256 JWT + Upload Hardening + Prompt-Injection Guard"]
+        CORE["Artisans · Products · QR · Passport · Favorites · Inquiries"]
+        AI["Hybrid Bilingual Discovery · Onboarding · Opportunity Agent"]
+        P2["Constrained Journey Optimizer · Grounded Memory Agent · Impact Simulator"]
+        ANA["Real DB Event Aggregation + Gini / Shannon Exposure Fairness"]
+    end
+
+    subgraph DATA["Local Persistence & Optional AI Providers"]
+        DB["SQLite (athar.db, WAL + busy_timeout) — PostgreSQL-Ready"]
+        PROV["Pluggable AI: Gemini API (Optional) / Ollama (Optional) / Local Deterministic NLP"]
+    end
+
+    FE <-->|REST JSON & Multipart| BE
+    BE --> DATA
+```
+
+---
+
+## 3. Competition Submission Description (Ready to Paste)
 
 **Project Name:** ATHAR AI | أثر  
 **Tagline:** From seasonal visits to lasting opportunities.  
-**Track:** Tatweer Hackathon — Community Track  
-**Target Community:** Local artisans and traditional handicraft producers in Liwa, Al Dhafra, Abu Dhabi, UAE.
+**Track:** Tatweer Hackathon — Community Track (Al Dhafra)
 
-### Summary
-Seasonal cultural festivals in Liwa Oasis bring vibrant foot traffic to local Emirati handicraft producers—palm-frond weavers (*Al Khoos*), *Al Sadu* textile makers, desert potters, and traditional date-craft workshops—yet visitor relationships largely disappear when the festival ends. **ATHAR AI | أثر** is a complete, bilingual (Arabic RTL / English LTR) web and AI platform that lowers the barrier for local artisans to establish persistent digital storefronts and extends short festival encounters into year-round customer relationships.
-
-### Key Capabilities Built & Verified
-1. **Multimodal Artisan Onboarding:** Photo upload + Arabic voice dictation/notes -> structured bilingual AR/EN product drafts separating confirmed facts from AI suggestions, with mandatory human confirmation and zero price fabrication.
-2. **Explainable Hybrid Visitor Discovery:** Natural Arabic, English, and mixed-language search with strict pre-ranking AED budget enforcement (`0%` violations), `0%` product hallucination, bounded exposure fairness (`10%` weight), prompt-injection defense (`100%` detection on benchmark), and bilingual explanations (`0.9150 nDCG@5` vs `0.6604` keyword baseline across 45 labeled queries).
-3. **Digital Heritage Passport:** Functional SVG QR codes for every artisan, local scan simulator + manual short-code entry, village stamp collection with strict duplicate prevention, and honest verification disclosures.
-4. **Beyond the Festival Workflow & Artisan Opportunity Agent:** Persistent saved artisans/products, post-festival purchase inquiries with artisan reply tracking, plus an auditable 4-tool Opportunity Agent that suggests bilingual copy/visibility improvements requiring artisan approval (strictly prohibiting autonomous price edits).
-5. **Organizer Economic Intelligence Dashboard:** Live SQLite event aggregation showing conversion funnels, village exposure distribution, normalized Shannon Exposure Equity Index, explicit seeded-vs-live data toggles, and an honest 4-tier impact methodology.
+ATHAR AI is a bilingual (Arabic RTL / English LTR), local-first AI platform built for local handicraft artisans, seasonal visitors, and cultural organizers in Liwa, Al Dhafra. It bridges the gap between temporary seasonal festival discovery and lasting year-round community relationships through six core pillars and three integrated Phase 2 innovations:
+1. **Multimodal Artisan Onboarding:** Minimal-typing craft listing with photo upload, Arabic voice/audio/text input, strict separation of confirmed facts vs. AI suggestions, zero price fabrication, and mandatory human confirmation.
+2. **Explainable Hybrid Discovery:** Bilingual Arabic/English/mixed search enforcing strict pre-ranking AED budgets (`0%` violations), `0%` hallucinations, `100%` prompt-injection detection (12/12 held-out cases), and `0.7873 nDCG@5` vs `0.6203` fair BM25 baseline on a 65-query held-out benchmark.
+3. **ATHAR Journey (Innovation A):** Constrained itinerary optimizer creating time- and budget-bounded cultural craft trails on an explicitly labeled demo pavilion layout, synced with Digital Heritage Passport stamps.
+4. **Digital Heritage Passport & ATHAR Memory (Innovation B):** Functional SVG QR codes, duplicate-stamp prevention, and a 5-step post-festival Cultural Memory Agent grounded strictly in real database records that verifies live availability and surfaces evidence-backed follow-up inquiries.
+5. **Artisan Opportunity Agent:** Auditable 4-tool storefront auditor suggesting human-approved bilingual copy improvements while prohibiting autonomous price changes (`HTTP 403`).
+6. **Organizer Intelligence & ATHAR Impact (Innovation C):** Real SQLite event aggregation (conversion funnel, Gini concentration, Shannon exposure equity, live-vs-seeded toggle) paired with a strictly separated, zero-double-counting Economic Continuity Simulator with Conservative/Moderate/Optimistic presets and ±20% sensitivity analysis.
 
 ---
 
-## 2. Ten-Slide Pitch Deck Content
+## 4. Ten-Slide Competition Pitch Deck Outline
 
-### Slide 1 — Title
-- **ATHAR AI | أثر**
-- *From seasonal visits to lasting opportunities.*
-- Tatweer Hackathon — Community Track | Liwa, Al Dhafra, Abu Dhabi, UAE
-
-### Slide 2 — The Problem: The Seasonal Festival Cliff
-- Liwa's festivals attract thousands of visitors—but artisan discovery lasts only days.
-- Artisans face bilingual digital onboarding barriers; visitors leave without structured ways to rediscover makers; organizers lack post-festival continuity data.
-
-### Slide 3 — Our Solution: ATHAR AI
-- One cohesive bilingual platform connecting physical Liwa booths to persistent year-round digital storefronts.
-- Four connected engines: **Multimodal Onboarding**, **Explainable Hybrid Discovery**, **Digital Heritage Passport**, and **Economic Intelligence**.
-
-### Slide 4 — Core Innovation 1: Inclusive Multimodal Artisan Onboarding
-- Photo + Arabic voice/notes -> instant bilingual listing draft.
-- Human-in-the-loop safety: strictly separates confirmed facts from AI suggestions; never invents prices or heritage claims; full manual fallback mode.
-
-### Slide 5 — Core Innovation 2: Explainable Bilingual Discovery
-- Natural Arabic, English, & mixed queries (*"authentic handmade gift under AED 150"*).
-- Hard constraint filtering before scoring + normalized 4-part hybrid formula (`50%` Semantic + `25%` Category + `15%` Budget + `10%` Fair Exposure Equity).
-
-### Slide 6 — Core Innovation 3: Heritage Passport & "Beyond the Festival"
-- Printable booth QR cards convert foot traffic into permanent saved storefronts and village stamps.
-- Months later, visitors revisit saved makers and submit structured purchase inquiries directly to the artisan's studio dashboard.
-
-### Slide 7 — Core Innovation 4: Artisan Opportunity Agent & Organizer Intelligence
-- **Artisan Opportunity Agent:** Audits missing stories, low-visibility items, and open inquiries with transparent tool-call logs (human approval required; zero autonomous price edits).
-- **Organizer Dashboard:** Real database conversion funnel, village exposure equity index, and live-vs-seeded provenance controls.
-
-### Slide 8 — Reproducible AI Evaluation (Actual Measured Results)
-- 45-query bilingual & adversarial synthetic benchmark (`run_evaluation.py`):
-  - **nDCG@5:** `0.9150` (ATHAR Hybrid) vs `0.6604` (Keyword) vs `0.6774` (Structured)
-  - **Budget Violation Rate:** `0.00%` (vs `38.62%` Keyword baseline)
-  - **Hallucination Rate:** `0.00%` | **Prompt-Injection Detection:** `100%` | **Avg Latency:** `56.3 ms`
-- Onboarding guardrail eval: `100%` valid JSON, `0%` price fabrication, `100%` human confirmation.
-
-### Slide 9 — Responsible Impact Framework & SDG Alignment
-- Honest 4-tier metrics: **Engagement** & **Purchase Intent** measured now -> **Actual Transactions** & **Year-Round Income** validated in Phase 2 Al Dhafra community pilot.
-- Aligned with **UN SDGs 8, 10, 11 (Target 11.4), and 12**.
-
-### Slide 10 — Architecture, Readiness & Next Pilot Step
-- Lightweight, free, locally executable stack: Next.js + TypeScript + FastAPI + SQLAlchemy/SQLite (PostgreSQL-ready) + pluggable Gemini/Ollama/Local NLP.
-- **Next step:** 90-day Al Dhafra community pilot with 20–30 consenting Liwa artisans using printed booth QR plaques and real post-festival tracking.
+1. **Title:** ATHAR AI | أثر — *From Seasonal Visits to Lasting Opportunities* (Liwa, Al Dhafra).
+2. **The Al Dhafra Challenge:** Seasonal festivals draw massive foot traffic, yet economic value leaves when tents close (UNWTO seasonal leakage + Al Dhafra artisan digital barriers).
+3. **The End-to-End Solution:** One bilingual platform connecting *Before/During Festival* (Onboarding + ATHAR Journey + Discovery + QR Passport) to *Beyond the Festival* (ATHAR Memory + Persistent Storefronts + Inquiries + Opportunity Agent).
+4. **Innovation A — ATHAR Journey:** Constrained optimization respecting time, AED budget, accessibility, and 15% village exposure fairness—directly linked to Heritage Passport.
+5. **Innovation B — ATHAR Memory:** Grounded 5-step post-festival Cultural Memory Agent converting digital passport stamps into year-round custom & Eid gifting inquiries (zero fabricated memories, full user privacy controls).
+6. **Inclusive Onboarding & Opportunity Agent:** Minimal-typing Arabic onboarding with mandatory human confirmation; auditable 4-tool Opportunity Agent that strictly forbids autonomous pricing.
+7. **Scientific Evaluation & Recommendation Fairness:** 65-query independent held-out benchmark + 4-way ablations (`0.7873 nDCG@5` vs `0.6203` Fair BM25, `0%` budget violations, `100%` 12/12 adversarial defense, `0.1601` Gini exposure concentration vs `0.3314` keyword).
+8. **Innovation C — ATHAR Impact Simulator:** Transparent, non-double-counting scenario model comparing Festival-Only vs. ATHAR Continuity with ±20% sensitivity analysis—strictly separated from real DB telemetry.
+9. **Verification, Security & Independent Audit:** Real Chrome Playwright E2E tests (EN LTR + AR RTL + mobile), 10/10 backend pytest integration/security suite, server-side RBAC, restart persistence, and transparent audit of Phase 1 -> Phase 2 fixes.
+10. **Community Pilot Roadmap (Al Dhafra):** Ready for Milestone 3 real-person usability tests (`docs/VALIDATION_PLAN.md`) and a 90-day Liwa pilot with 20–30 consenting workshops using printable booth QR plaques.
 
 ---
 
-## 3. Known Limitations (Transparent Disclosure)
+## 5. Transparent Disclosure of Known Limitations
 
-1. **No Live Payment / Delivery Processing:** Intentionally scoped out of the MVP; inquiries track purchase intent without financial checkout or external WhatsApp/SMS automation.
-2. **Synthetic Demo Data:** All 10 seeded Liwa artisan profiles, 32 products, and baseline analytics events are synthetic demonstration data clearly tagged `is_demo=True`.
-3. **Offline Transcription Fallback:** Server-side audio transcription requires a configured `GEMINI_API_KEY` or local `whisper` package; when absent, browser Arabic speech recognition (`ar-AE`) and manual text entry remain seamlessly available.
-4. **QR Attendance Verification:** Local QR scan demos record digital storefront interactions and do not claim cryptographic proof of physical booth presence without rotating organizer hardware codes.
-5. **Local Rate Limiter:** Uses in-memory sliding-window state suited for single-node local MVP deployment; multi-worker production deployment would swap to Redis.
-
----
-
-## 4. Final Competition Readiness Checklist
-
-- [x] Full-stack Next.js (EN LTR + AR RTL) & FastAPI + SQLAlchemy/SQLite persistence running locally on `127.0.0.1`
-- [x] Multimodal artisan onboarding with photo upload, Arabic voice/notes, fact/suggestion separation, human confirmation, and manual fallback
-- [x] Hybrid bilingual AI discovery with hard budget filters, 0% hallucination, explanations, and prompt-injection defense
-- [x] Functional SVG QR generation, Heritage Passport, duplicate stamp prevention, and local scan simulator
-- [x] Persistent favorites, post-festival inquiries, artisan reply workflow, and Artisan Opportunity Agent
-- [x] Organizer Economic Intelligence Dashboard with Recharts, live-vs-seeded toggle, and impact framework
-- [x] Automated backend pytest suite (`8/8` passing) + 45-query reproducible AI evaluation benchmark
-- [x] Frontend TypeScript, ESLint, and production build verified
-- [x] Windows PowerShell setup/start/stop/test/reset-demo scripts + complete competition documentation
+1. **AI Provider Runtime Mode:** In this local evaluation environment, `GEMINI_API_KEY` is unset and no local Ollama model was pulled; all AI workflows executed using our deterministic local NLP/TF-IDF fallback (explicitly labeled in UI & logs). Live Gemini multimodal & Whisper transcription interfaces are implemented and activate automatically when configured in `.env`.
+2. **Synthetic Data & Fictional Festival Layout:** All 10 seeded Liwa artisan profiles, 32 products, baseline analytics events, and ATHAR Journey pavilion zones/walk times are synthetic demo data clearly labeled across the UI.
+3. **No Live Field Interviews Yet:** Field questionnaires and usability protocols are ready in [docs/VALIDATION_PLAN.md](VALIDATION_PLAN.md) for Milestone 3 execution with real participants; no participant interviews have been conducted or fabricated.
+4. **No Online Payment Checkout:** Intentionally scoped to structured purchase inquiries in MVP; payment/delivery fulfillment belongs to Phase 3 with local community partners.

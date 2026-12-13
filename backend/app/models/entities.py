@@ -253,3 +253,18 @@ class AuditLog(Base):
     details_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     ip_address: Mapped[str] = mapped_column(String(64), default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class SavedJourney(Base):
+    __tablename__ = "saved_journeys"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    title_en: Mapped[str] = mapped_column(String(200), nullable=False)
+    title_ar: Mapped[str] = mapped_column(String(200), nullable=False)
+    preferences_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    itinerary_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    estimated_minutes: Mapped[int] = mapped_column(Integer, default=60, nullable=False)
+    estimated_budget_aed: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    stops_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

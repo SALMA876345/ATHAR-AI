@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ShieldCheck, Sparkles, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { Locale } from "@/lib/i18n";
@@ -12,8 +12,8 @@ const DEMO_USERS = [
     password: "DemoPassword123!",
     titleEn: "Visitor — Layla Al Mansoori",
     titleAr: "زائر — ليلى المنصوري",
-    descEn: "Browse, save crafts, collect QR passport stamps & send inquiries",
-    descAr: "تصفح، احفظ الحرف، اجمع أختام جواز التراث وأرسل الاستفسارات",
+    descEn: "Plan ATHAR Journey, collect QR passport stamps, view ATHAR Memory & send inquiries",
+    descAr: "خطط رحلة أثر، اجمع أختام جواز التراث، استعرض ذاكرة أثر وأرسل الاستفسارات",
   },
   {
     role: "artisan",
@@ -30,8 +30,8 @@ const DEMO_USERS = [
     password: "DemoPassword123!",
     titleEn: "Organizer — Al Dhafra Heritage Coordinator",
     titleAr: "منظم — منسق تراث الظفرة",
-    descEn: "Inspect live database Economic Intelligence Dashboard & exposure equity",
-    descAr: "استعرض لوحة الذكاء الاقتصادي ومؤشرات التفاعل والعدالة في الظهور",
+    descEn: "Inspect live database analytics, fairness Gini metrics & ATHAR Impact simulator",
+    descAr: "استعرض التحليلات الحية ومؤشرات العدالة ومحاكي الأثر الاقتصادي",
   },
 ];
 
@@ -45,6 +45,15 @@ export function AuthModal({ locale }: { locale: Locale }) {
   const [businessName, setBusinessName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!openAuthModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenAuthModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openAuthModal, setOpenAuthModal]);
 
   if (!openAuthModal) return null;
 
@@ -99,20 +108,24 @@ export function AuthModal({ locale }: { locale: Locale }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/55 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setOpenAuthModal(false);
+      }}
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-sand bg-ivory p-6 shadow-2xl">
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-sand bg-ivory p-6 shadow-2xl">
         <button
           onClick={() => setOpenAuthModal(false)}
-          className="absolute top-4 rounded-lg p-1.5 text-charcoal-muted hover:bg-sand-light ltr:right-4 rtl:left-4"
+          className="absolute top-4 rounded-lg p-2 text-charcoal-muted hover:bg-sand-light ltr:right-4 rtl:left-4"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <h2 className="font-serif text-2xl font-bold text-charcoal">
+        <h2 id="auth-modal-title" className="font-serif text-2xl font-bold text-charcoal">
           {isAr ? "الدخول إلى منصة أثر" : "Access ATHAR AI"}
         </h2>
         <p className="mt-1 text-sm text-charcoal-muted">
@@ -171,6 +184,7 @@ export function AuthModal({ locale }: { locale: Locale }) {
             {DEMO_USERS.map((d) => (
               <button
                 key={d.email}
+                data-testid={`demo-login-${d.role}`}
                 disabled={busy}
                 onClick={() => handleDemoLogin(d.email, d.password)}
                 className="flex w-full items-start justify-between gap-3 rounded-xl border border-sand-dark/60 bg-white p-3.5 text-start transition-all hover:border-palm hover:shadow-sm"
@@ -202,10 +216,11 @@ export function AuthModal({ locale }: { locale: Locale }) {
         {tab === "login" && (
           <form onSubmit={handleLogin} className="mt-4 space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-charcoal">
+              <label htmlFor="auth-login-email" className="mb-1 block text-xs font-semibold text-charcoal">
                 {isAr ? "البريد الإلكتروني" : "Email"}
               </label>
               <input
+                id="auth-login-email"
                 type="email"
                 required
                 value={email}
@@ -215,10 +230,11 @@ export function AuthModal({ locale }: { locale: Locale }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-charcoal">
+              <label htmlFor="auth-login-password" className="mb-1 block text-xs font-semibold text-charcoal">
                 {isAr ? "كلمة المرور" : "Password"}
               </label>
               <input
+                id="auth-login-password"
                 type="password"
                 required
                 value={password}
@@ -256,10 +272,11 @@ export function AuthModal({ locale }: { locale: Locale }) {
               </button>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-charcoal">
+              <label htmlFor="auth-reg-name" className="mb-1 block text-xs font-semibold text-charcoal">
                 {isAr ? "الاسم الكامل" : "Full Name"}
               </label>
               <input
+                id="auth-reg-name"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -269,10 +286,11 @@ export function AuthModal({ locale }: { locale: Locale }) {
             </div>
             {role === "artisan" && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-charcoal">
+                <label htmlFor="auth-reg-workshop" className="mb-1 block text-xs font-semibold text-charcoal">
                   {isAr ? "اسم الورشة أو المتجر" : "Workshop / Storefront Name"}
                 </label>
                 <input
+                  id="auth-reg-workshop"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                   className="input-field"
@@ -281,10 +299,11 @@ export function AuthModal({ locale }: { locale: Locale }) {
               </div>
             )}
             <div>
-              <label className="mb-1 block text-xs font-semibold text-charcoal">
+              <label htmlFor="auth-reg-email" className="mb-1 block text-xs font-semibold text-charcoal">
                 {isAr ? "البريد الإلكتروني" : "Email"}
               </label>
               <input
+                id="auth-reg-email"
                 type="email"
                 required
                 value={email}
@@ -293,10 +312,11 @@ export function AuthModal({ locale }: { locale: Locale }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-charcoal">
+              <label htmlFor="auth-reg-password" className="mb-1 block text-xs font-semibold text-charcoal">
                 {isAr ? "كلمة المرور (٨ أحرف على الأقل)" : "Password (min 8 chars)"}
               </label>
               <input
+                id="auth-reg-password"
                 type="password"
                 required
                 minLength={8}

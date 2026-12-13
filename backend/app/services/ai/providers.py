@@ -51,7 +51,8 @@ class GeminiAIProvider(BaseAIProvider):
             client = genai.Client(api_key=settings.gemini_api_key.strip())
             contents: list[Any] = [user_prompt]
             if image_path and image_path.exists():
-                mime = "image/png" if image_path.suffix.lower() == ".png" else "image/jpeg"
+                ext = image_path.suffix.lower()
+                mime = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
                 contents.append(
                     types.Part.from_bytes(data=image_path.read_bytes(), mime_type=mime)
                 )
@@ -108,11 +109,15 @@ class OllamaAIProvider(BaseAIProvider):
         if not self.is_available():
             return None
         try:
+            user_msg: Dict[str, Any] = {"role": "user", "content": user_prompt}
+            if image_path and image_path.exists():
+                import base64
+                user_msg["images"] = [base64.b64encode(image_path.read_bytes()).decode("ascii")]
             payload = {
                 "model": settings.ollama_model,
                 "messages": [
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
+                    user_msg,
                 ],
                 "format": "json",
                 "stream": False,

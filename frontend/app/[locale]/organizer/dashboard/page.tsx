@@ -12,7 +12,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { BarChart3, Info, RefreshCw, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { BarChart3, Info, RefreshCw, ShieldCheck, TrendingUp } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Locale, normalizeLocale } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth-context";
@@ -42,6 +43,8 @@ interface OrganizerAnalyticsPayload {
     during_festival_inquiries: number;
     post_festival_inquiries: number;
     exposure_equity_index: number;
+    gini_exposure_concentration?: number;
+    artisan_exposure_coverage?: number;
   };
   funnel: { stage: string; label_en: string; label_ar: string; count: number }[];
   exposure_distribution: {
@@ -64,7 +67,7 @@ interface OrganizerAnalyticsPayload {
 export default function OrganizerDashboardPage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
   const isAr = locale === "ar";
-  const { user, setOpenAuthModal } = useAuth();
+  const { user, loading: authLoading, setOpenAuthModal } = useAuth();
 
   const [includeDemo, setIncludeDemo] = useState(true);
   const [data, setData] = useState<OrganizerAnalyticsPayload | null>(null);
@@ -91,8 +94,16 @@ export default function OrganizerDashboardPage({ params }: { params: { locale: s
   }, [user, includeDemo]);
 
   useEffect(() => {
-    loadAnalytics();
-  }, [loadAnalytics]);
+    if (!authLoading) loadAnalytics();
+  }, [authLoading, loadAnalytics]);
+
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12">
+        <div className="h-64 animate-pulse rounded-3xl bg-sand-light/70" />
+      </div>
+    );
+  }
 
   if (!user || user.role !== "organizer") {
     return (
@@ -129,7 +140,9 @@ export default function OrganizerDashboardPage({ params }: { params: { locale: s
         { label: isAr ? "استفسارات الشراء (نية)" : "Purchase Inquiries", value: kpis.purchase_inquiries },
         { label: isAr ? "الزيارات المتكررة" : "Repeat Visits", value: kpis.repeat_visits },
         { label: isAr ? "تفاعل ما بعد المهرجان" : "Post-Festival Engagement", value: kpis.post_festival_engagement },
-        { label: isAr ? "مؤشر عدالة الظهور (0-1)" : "Exposure Equity Index", value: kpis.exposure_equity_index },
+        { label: isAr ? "مؤشر عدالة الظهور (Shannon)" : "Exposure Equity (Shannon)", value: kpis.exposure_equity_index },
+        { label: isAr ? "تركّز الظهور (Gini ↓ أعدل)" : "Exposure Gini (Lower = Fairer)", value: kpis.gini_exposure_concentration ?? 0 },
+        { label: isAr ? "تغطية الحرفيين بالمشاهدات" : "Artisan Exposure Coverage", value: `${Math.round((kpis.artisan_exposure_coverage ?? 1) * 100)}%` },
       ]
     : [];
 
@@ -154,6 +167,10 @@ export default function OrganizerDashboardPage({ params }: { params: { locale: s
             />
             <span>{isAr ? "تضمين البيانات التجريبية المبدئية" : "Include Seeded Demo Data"}</span>
           </label>
+          <Link href={`/${locale}/organizer/impact`} className="btn-terracotta !py-2 !text-xs">
+            <TrendingUp className="h-4 w-4" />
+            <span>{isAr ? "محاكي الأثر الاقتصادي (أثر)" : "Open ATHAR Impact Simulator"}</span>
+          </Link>
           <button onClick={loadAnalytics} className="btn-secondary !py-2">
             <RefreshCw className="h-4 w-4" />
             <span>{isAr ? "تحديث" : "Refresh"}</span>
