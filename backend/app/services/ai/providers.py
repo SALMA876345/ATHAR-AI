@@ -95,25 +95,55 @@ class OllamaAIProvider(BaseAIProvider):
     name = "ollama"
     execution_mode = "ollama_local_live"
     _cached_available: Optional[bool] = None
+    _cached_models: list[str] = []
     _cached_at: float = 0.0
 
-    def is_available(self) -> bool:
-        if settings.ai_provider == "local_fallback":
+    @staticmethod
+    def _model_matches(installed_name: str, requested: str) -> bool:
+        inst = installed_name.strip().lower()
+        req = requested.strip().lower()
+        if not req:
             return False
+        return inst == req or inst == f"{req}:latest" or inst.split(":")[0] == req
+
+    @staticmethod
+    def _supports_vision(model_name: str) -> bool:
+        m = model_name.lower()
+        return any(tok in m for tok in ("vision", "llava", "vl", "gemma3", "minicpm-v", "bakllava"))
+
+    def _probe(self) -> tuple[bool, list[str]]:
+        if settings.ai_provider == "local_fallback":
+            return False, []
         now = time.monotonic()
         if self._cached_available is not None and (now - self._cached_at) < 60.0:
-            return self._cached_available
+            return bool(self._cached_available), list(self._cached_models)
         try:
             resp = httpx.get(f"{settings.ollama_base_url}/api/tags", timeout=0.35)
             if resp.status_code == 200:
-                models = resp.json().get("models", [])
-                OllamaAIProvider._cached_available = len(models) > 0
+                models = [
+                    str(m.get("name", ""))
+                    for m in resp.json().get("models", [])
+                    if isinstance(m, dict) and m.get("name")
+                ]
+                has_requested = any(self._model_matches(m, settings.ollama_model) for m in models)
+                OllamaAIProvider._cached_models = models
+                OllamaAIProvider._cached_available = has_requested
             else:
+                OllamaAIProvider._cached_models = []
                 OllamaAIProvider._cached_available = False
         except Exception:
+            OllamaAIProvider._cached_models = []
             OllamaAIProvider._cached_available = False
         OllamaAIProvider._cached_at = now
-        return bool(OllamaAIProvider._cached_available)
+        return bool(OllamaAIProvider._cached_available), list(OllamaAIProvider._cached_models)
+
+    def is_available(self) -> bool:
+        ok, _ = self._probe()
+        return ok
+
+    def installed_models(self) -> list[str]:
+        _, models = self._probe()
+        return models
 
     def generate_json(
         self,
@@ -125,7 +155,7 @@ class OllamaAIProvider(BaseAIProvider):
             return None
         try:
             user_msg: Dict[str, Any] = {"role": "user", "content": user_prompt}
-            if image_path and image_path.exists():
+            if image_path and image_path.exists() and self._supports_vision(settings.ollama_model):
                 user_msg["images"] = [base64.b64encode(image_path.read_bytes()).decode("ascii")]
             payload = {
                 "model": settings.ollama_model,
@@ -183,5 +213,6 @@ def get_provider_diagnostics() -> Dict[str, Any]:
         "gemini_model": settings.gemini_model,
         "ollama_reachable_with_models": o.is_available(),
         "ollama_model": settings.ollama_model,
+        "ollama_installed_models": o.installed_models(),
         "local_fallback_ready": True,
     }

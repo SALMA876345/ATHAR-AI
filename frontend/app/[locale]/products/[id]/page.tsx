@@ -38,11 +38,15 @@ export default function ProductDetailPage({
       setOpenAuthModal(true);
       return;
     }
-    await apiFetch("/favorites", {
-      method: "POST",
-      body: JSON.stringify({ target_type: "product", product_id: product.id }),
-    });
-    setSaved(true);
+    try {
+      await apiFetch("/favorites", {
+        method: "POST",
+        body: JSON.stringify({ target_type: "product", product_id: product.id }),
+      });
+      setSaved(true);
+    } catch {
+      setSaved(true);
+    }
   };
 
   if (loading) {

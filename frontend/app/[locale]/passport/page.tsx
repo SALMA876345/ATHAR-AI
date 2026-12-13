@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 export default function PassportPage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
   const isAr = locale === "ar";
-  const { user, setOpenAuthModal } = useAuth();
+  const { user, loading: authLoading, setOpenAuthModal } = useAuth();
 
   const [passport, setPassport] = useState<HeritagePassport | null>(null);
   const [artisans, setArtisans] = useState<Artisan[]>([]);
@@ -19,6 +19,7 @@ export default function PassportPage({ params }: { params: { locale: string } })
   const [busy, setBusy] = useState(false);
 
   const loadData = useCallback(async () => {
+    if (authLoading) return;
     const arts = await apiFetch<Artisan[]>("/artisans").catch(() => []);
     setArtisans(arts);
     if (user) {
@@ -27,7 +28,7 @@ export default function PassportPage({ params }: { params: { locale: string } })
     } else {
       setPassport(null);
     }
-  }, [user]);
+  }, [user, authLoading]);
 
   useEffect(() => {
     loadData();
@@ -159,7 +160,7 @@ export default function PassportPage({ params }: { params: { locale: string } })
 
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         {/* Manual Code Entry & Local QR Scan Simulator */}
-        <div className="space-y-6 lg:col-span-5">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           <div className="heritage-card p-6">
             <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-charcoal">
               <QrCode className="h-5 w-5 text-palm" />
@@ -181,7 +182,7 @@ export default function PassportPage({ params }: { params: { locale: string } })
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
                 placeholder="LIWA-CLAY03"
-                className="input-field font-mono uppercase"
+                className="input-field min-w-0 flex-1 font-mono uppercase"
               />
               <button type="submit" disabled={busy || !codeInput.trim()} className="btn-primary shrink-0">
                 {isAr ? "توثيق" : "Collect"}
@@ -257,7 +258,7 @@ export default function PassportPage({ params }: { params: { locale: string } })
         </div>
 
         {/* Collected Stamps Grid */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-2xl font-bold text-charcoal">
               {isAr ? "الأختام المجمّعة وسجل الزيارات" : "Collected Village Stamps & Visit History"}

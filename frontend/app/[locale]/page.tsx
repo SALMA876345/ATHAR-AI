@@ -13,7 +13,7 @@ import {
   Sparkles,
   Store,
 } from "lucide-react";
-import { apiFetch, Artisan, Product } from "@/lib/api";
+import { apiFetch, Artisan, Product, resolveMediaUrl } from "@/lib/api";
 import { getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 
@@ -299,7 +299,7 @@ export default function HomePage({ params }: { params: { locale: string } }) {
             >
               <div className="flex items-center gap-3">
                 <img
-                  src={art.avatar_url}
+                  src={resolveMediaUrl(art.avatar_url)}
                   alt={localizedField(locale, art.business_name_en, art.business_name_ar)}
                   className="h-14 w-14 rounded-xl border border-sand object-cover"
                 />

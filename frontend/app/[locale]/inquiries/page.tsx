@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 export default function InquiriesPage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
   const isAr = locale === "ar";
-  const { user, setOpenAuthModal } = useAuth();
+  const { user, loading: authLoading, setOpenAuthModal } = useAuth();
 
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,6 +18,7 @@ export default function InquiriesPage({ params }: { params: { locale: string } }
   const [savingId, setSavingId] = useState<number | null>(null);
 
   const loadInquiries = useCallback(async () => {
+    if (authLoading) return;
     if (!user) {
       setInquiries([]);
       setLoading(false);
@@ -27,7 +28,7 @@ export default function InquiriesPage({ params }: { params: { locale: string } }
     const data = await apiFetch<InquiryItem[]>("/inquiries").catch(() => []);
     setInquiries(data);
     setLoading(false);
-  }, [user]);
+  }, [user, authLoading]);
 
   useEffect(() => {
     loadInquiries();
@@ -71,7 +72,9 @@ export default function InquiriesPage({ params }: { params: { locale: string } }
         </Link>
       </div>
 
-      {!user ? (
+      {authLoading ? (
+        <div className="mt-8 h-48 animate-pulse rounded-2xl bg-sand-light/70" />
+      ) : !user ? (
         <div className="mt-8 rounded-2xl border border-sand bg-white p-10 text-center">
           <MessageSquare className="mx-auto h-10 w-10 text-palm" />
           <p className="mt-3 text-sm text-charcoal-muted">

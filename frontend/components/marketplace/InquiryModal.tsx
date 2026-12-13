@@ -38,6 +38,12 @@ export function InquiryModal({
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (user?.email && !contact) {
+      setContact(user.email);
+    }
+  }, [user?.email, contact]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };

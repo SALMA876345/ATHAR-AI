@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin, QrCode, Search } from "lucide-react";
-import { apiFetch, Artisan } from "@/lib/api";
+import { apiFetch, Artisan, resolveMediaUrl } from "@/lib/api";
 import { getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 
 export default function ArtisansDirectoryPage({ params }: { params: { locale: string } }) {
@@ -66,7 +66,7 @@ export default function ArtisansDirectoryPage({ params }: { params: { locale: st
             >
               <div className="relative h-36 bg-sand-light">
                 <img
-                  src={art.avatar_url}
+                  src={resolveMediaUrl(art.avatar_url)}
                   alt={localizedField(locale, art.business_name_en, art.business_name_ar)}
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />

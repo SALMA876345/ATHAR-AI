@@ -11,12 +11,13 @@ import { ProductCard } from "@/components/marketplace/ProductCard";
 export default function FavoritesPage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
   const isAr = locale === "ar";
-  const { user, setOpenAuthModal } = useAuth();
+  const { user, loading: authLoading, setOpenAuthModal } = useAuth();
 
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadFavorites = useCallback(async () => {
+    if (authLoading) return;
     if (!user) {
       setFavorites([]);
       setLoading(false);
@@ -26,7 +27,7 @@ export default function FavoritesPage({ params }: { params: { locale: string } }
     const data = await apiFetch<FavoriteItem[]>("/favorites").catch(() => []);
     setFavorites(data);
     setLoading(false);
-  }, [user]);
+  }, [user, authLoading]);
 
   useEffect(() => {
     loadFavorites();
@@ -52,7 +53,9 @@ export default function FavoritesPage({ params }: { params: { locale: string } }
         {isAr ? "الحرفيون والمنتجات المحفوظة" : "Saved Artisans & Handcrafted Pieces"}
       </h1>
 
-      {!user ? (
+      {authLoading ? (
+        <div className="mt-8 h-48 animate-pulse rounded-2xl bg-sand-light/70" />
+      ) : !user ? (
         <div className="mt-8 rounded-2xl border border-sand bg-white p-10 text-center">
           <p className="text-sm text-charcoal-muted">
             {isAr

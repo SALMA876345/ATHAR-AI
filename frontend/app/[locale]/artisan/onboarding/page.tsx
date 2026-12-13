@@ -108,7 +108,12 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!user) {
+    if (!user || user.role === "visitor") {
+      setError(
+        isAr
+          ? "رفع صور المنتجات متاح لحساب الحرفي فقط. يرجى التبديل لحساب الحرفي التجريبي."
+          : "Uploading craft photos requires an Artisan account. Switch to the Demo Artisan role in 1 click."
+      );
       setOpenAuthModal(true);
       return;
     }
@@ -133,7 +138,12 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!user) {
+    if (!user || user.role === "visitor") {
+      setError(
+        isAr
+          ? "رفع التسجيلات الصوتية متاح لحساب الحرفي فقط. يرجى التبديل لحساب الحرفي التجريبي."
+          : "Uploading voice notes requires an Artisan account. Switch to the Demo Artisan role in 1 click."
+      );
       setOpenAuthModal(true);
       return;
     }
@@ -208,7 +218,12 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
   };
 
   const handleAnalyze = async (forceManual: boolean = false) => {
-    if (!user) {
+    if (!user || user.role === "visitor") {
+      setError(
+        isAr
+          ? "إعداد مسودة المنتج يتطلب حساب حرفي. انقر على التبديل لحساب الحرفي التجريبي (ورشة أم راشد للخوص)."
+          : "Drafting a craft listing requires an Artisan account (server-enforced RBAC). Pick the 1-click Demo Artisan role to continue."
+      );
       setOpenAuthModal(true);
       return;
     }

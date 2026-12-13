@@ -35,6 +35,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+@app.middleware("http")
+async def apply_rate_limit_and_security_headers(request: Request, call_next):
+    if request.method != "OPTIONS" and request.url.path != "/api/v1/health":
+        client_ip = request.client.host if request.client else "unknown"
+        try:
+            rate_limiter.check(client_ip)
+        except Exception as exc:
+            return JSONResponse(status_code=429, content={"detail": getattr(exc, "detail", "Rate limit exceeded.")})
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -42,20 +57,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.middleware("http")
-async def apply_rate_limit_and_security_headers(request: Request, call_next):
-    client_ip = request.client.host if request.client else "unknown"
-    try:
-        rate_limiter.check(client_ip)
-    except Exception as exc:
-        return JSONResponse(status_code=429, content={"detail": getattr(exc, "detail", "Rate limit exceeded.")})
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    return response
 
 
 # Serve validated local uploads cleanly

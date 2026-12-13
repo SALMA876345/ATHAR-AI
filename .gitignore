@@ -22,8 +22,11 @@ frontend/playwright-results.json
 
 # Database & Local Uploads
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
+.athar_pids
 backend/data/athar.db
 backend/uploads/*
 !backend/uploads/.gitkeep

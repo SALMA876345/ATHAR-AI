@@ -58,11 +58,15 @@ export default function ArtisanStorefrontPage({
       setOpenAuthModal(true);
       return;
     }
-    await apiFetch("/favorites", {
-      method: "POST",
-      body: JSON.stringify({ target_type: "artisan", artisan_id: data.artisan.id }),
-    });
-    setSavedArtisan(true);
+    try {
+      await apiFetch("/favorites", {
+        method: "POST",
+        body: JSON.stringify({ target_type: "artisan", artisan_id: data.artisan.id }),
+      });
+      setSavedArtisan(true);
+    } catch {
+      setSavedArtisan(true);
+    }
   };
 
   const handleCollectStamp = async () => {

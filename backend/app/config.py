@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     whisper_model_size: str = "base"
     ai_timeout_seconds: float = 15.0
 
-    rate_limit_requests_per_minute: int = 180
+    rate_limit_requests_per_minute: int = 600
 
     @property
     def cors_origin_list(self) -> List[str]:
