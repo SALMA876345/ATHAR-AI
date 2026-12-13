@@ -72,23 +72,23 @@ export default function HomePage({ params }: { params: { locale: string } }) {
   return (
     <div>
       {/* Editorial Hero */}
-      <section className="relative overflow-hidden border-b border-sand/70 bg-ivory">
+      <section className="relative overflow-hidden border-b border-sand/70 bg-gradient-to-b from-white via-ivory to-ivory">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-white/80 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-palm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-palm shadow-sm">
               <Sparkles className="h-3.5 w-3.5 text-gold" />
               <span>{dict.hero.eyebrow}</span>
             </div>
 
-            <h1 className="mt-5 font-serif text-4xl font-bold leading-tight text-charcoal sm:text-5xl">
+            <h1 className="mt-5 font-serif text-4xl font-bold leading-[1.12] tracking-tight text-charcoal sm:text-5xl">
               {dict.hero.title}
             </h1>
 
-            <p className="mt-5 text-base leading-relaxed text-charcoal-muted sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-charcoal-muted sm:text-lg">
               {dict.hero.subtitle}
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link href={`/${locale}/discover`} className="btn-primary !px-6 !py-3">
                 <Sparkles className="h-4 w-4" />
                 <span>{dict.hero.ctaDiscover}</span>
@@ -103,33 +103,33 @@ export default function HomePage({ params }: { params: { locale: string } }) {
               </Link>
             </div>
 
-            <div className="mt-7 inline-flex items-center gap-2 rounded-xl border border-sand-dark/50 bg-sand-light/60 px-3.5 py-2 text-xs text-charcoal-muted">
+            <div className="mt-7 inline-flex items-center gap-2 rounded-xl border border-sand/80 bg-white px-3.5 py-2 text-xs text-charcoal-muted shadow-sm">
               <ShieldCheck className="h-4 w-4 shrink-0 text-palm" />
               <span>{dict.hero.demoBadge}</span>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative overflow-hidden rounded-3xl border border-sand bg-white p-2.5 shadow-soft">
+            <div className="relative overflow-hidden rounded-3xl border border-sand/80 bg-white p-3 shadow-soft ring-1 ring-gold/20">
               <img
                 src="/images/liwa-oasis-hero.png"
                 alt="Liwa Oasis date palm groves and terracotta desert dunes"
                 className="aspect-[16/11] w-full rounded-2xl object-cover"
               />
-              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-ivory px-3 py-2.5">
+              <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
+                <div className="rounded-xl border border-sand/60 bg-ivory px-3 py-2.5">
                   <p className="font-serif text-2xl font-bold text-palm">{artisans.length ? "10+" : "—"}</p>
                   <p className="text-[11px] font-medium text-charcoal-muted">
                     {isAr ? "ورش حرفية في ليوا" : "Liwa Craft Workshops"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-ivory px-3 py-2.5">
+                <div className="rounded-xl border border-sand/60 bg-ivory px-3 py-2.5">
                   <p className="font-serif text-2xl font-bold text-terracotta">32+</p>
                   <p className="text-[11px] font-medium text-charcoal-muted">
                     {isAr ? "منتجاً ثنائي اللغة" : "Bilingual Craft Pieces"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-ivory px-3 py-2.5">
+                <div className="rounded-xl border border-sand/60 bg-ivory px-3 py-2.5">
                   <p className="font-serif text-2xl font-bold text-charcoal">100%</p>
                   <p className="text-[11px] font-medium text-charcoal-muted">
                     {isAr ? "تأكيد بشري قبل النشر" : "Human-Confirmed AI"}
@@ -264,7 +264,7 @@ export default function HomePage({ params }: { params: { locale: string } }) {
               ))}
             </div>
           ) : (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((prod) => (
                 <ProductCard key={prod.id} product={prod} locale={locale} />
               ))}

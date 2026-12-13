@@ -122,13 +122,13 @@ export default function MarketplacePage({ params }: { params: { locale: string }
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3.5 flex flex-wrap gap-2">
           <button
             onClick={() => setCategory("")}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
               category === ""
-                ? "bg-palm text-ivory"
-                : "border border-sand bg-ivory text-charcoal hover:bg-sand-light"
+                ? "bg-palm text-ivory shadow-sm"
+                : "border border-sand bg-white text-charcoal hover:border-palm/50 hover:text-palm"
             }`}
           >
             {dict.common.allCategories}
@@ -137,10 +137,10 @@ export default function MarketplacePage({ params }: { params: { locale: string }
             <button
               key={c}
               onClick={() => setCategory(c)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                 category === c
-                  ? "bg-palm text-ivory"
-                  : "border border-sand bg-ivory text-charcoal hover:bg-sand-light"
+                  ? "bg-palm text-ivory shadow-sm"
+                  : "border border-sand bg-white text-charcoal hover:border-palm/50 hover:text-palm"
               }`}
             >
               {categoryLabel(locale, c)}
@@ -178,7 +178,7 @@ export default function MarketplacePage({ params }: { params: { locale: string }
           <p className="mt-6 text-xs font-medium text-charcoal-muted">
             {isAr ? `عرض ${products.length} منتج حرفي` : `Showing ${products.length} handcrafted listings`}
           </p>
-          <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((prod) => (
               <ProductCard
                 key={prod.id}

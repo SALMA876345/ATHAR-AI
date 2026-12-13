@@ -31,6 +31,13 @@ SCORING_WEIGHTS = {
     "exposure_balance": 0.10,
 }
 
+PRODUCTION_RELEVANCE_WEIGHTS = {
+    "semantic_relevance": 0.5556,
+    "category_match": 0.2778,
+    "budget_compatibility": 0.1667,
+    "exposure_balance": 0.0,
+}
+
 # Rolling position-weighted exposure tracker for adaptive exposure-deficit reranking
 _ROLLING_ARTISAN_EXPOSURE: Counter[int] = Counter()
 
@@ -70,6 +77,8 @@ def relevance_constrained_exposure_rerank(
 
         best_idx = 0
         best_obj = -999.0
+        best_deficit = 0.0
+        best_rel = 0.0
         for idx, (rel_score, item) in enumerate(remaining):
             # Strict relevance preservation constraint: never promote unqualified items!
             if (max_rel - rel_score) > relevance_tolerance:
@@ -82,8 +91,15 @@ def relevance_constrained_exposure_rerank(
             if obj > best_obj:
                 best_obj = obj
                 best_idx = idx
+                best_deficit = deficit
+                best_rel = rel_score
 
         _, picked = remaining.pop(best_idx)
+        # Reflect the real online adaptive exposure-deficit & final reranked score in ScoreBreakdown
+        picked.scores.exposure_balance = round(best_deficit, 4)
+        picked.scores.final_score = round(min(1.0, max(0.0, best_obj)), 4)
+        if best_deficit >= 0.12 and (best_obj - best_rel) > 0.001 and "fair_exposure_boost" not in picked.matched_signals:
+            picked.matched_signals.append("fair_exposure_boost")
         selected.append(picked)
         aid = picked.product.artisan_id
         list_artisan_counts[aid] += 1
@@ -313,49 +329,67 @@ def _build_explanation(
     cat_score: float,
     exp_score: float,
 ) -> Tuple[str, str, List[str]]:
-    reasons_en: List[str] = []
-    reasons_ar: List[str] = []
+    """Build concise, warm, natural bilingual explanations grounded strictly in real product records."""
     signals: List[str] = []
-
     cat_en = CATEGORY_LABELS.get(product.category, {}).get("en", product.category)
     cat_ar = CATEGORY_LABELS.get(product.category, {}).get("ar", product.category)
 
+    village = product.artisan.village if product.artisan and product.artisan.village else "Liwa Oasis"
+    mat_en = (product.materials_en or "").strip().rstrip(".")
+    mat_ar = (product.materials_ar or "").strip().rstrip(".")
+
     if cat_score >= 0.8:
-        reasons_en.append(f"matches your interest in {cat_en}")
-        reasons_ar.append(f"يتوافق مع اهتمامك بـ {cat_ar}")
         signals.append("category_match")
     if sem_score >= 0.25:
-        reasons_en.append("strong cultural & craft relevance to your request")
-        reasons_ar.append("صلة ثقافية وحرفية قوية بطلبك")
         signals.append("semantic_relevance")
 
     max_b = constraints.get("max_budget_aed")
     min_b = constraints.get("min_budget_aed")
+    concepts = set(constraints.get("concepts") or [])
+
+    # Opening grounded in real origin & material
+    if mat_en and len(mat_en) <= 58:
+        lead_en = f"Handcrafted in {village} using {mat_en.lower()}"
+    else:
+        lead_en = f"Authentic {cat_en.lower()} crafted in {village}"
+
+    if mat_ar and len(mat_ar) <= 58:
+        lead_ar = f"صُنعت يدوياً في {village} من {mat_ar}"
+    else:
+        lead_ar = f"قطعة {cat_ar} أصيلة من ورش {village}"
+
+    # Tailored intent & budget phrasing
     if max_b is not None and min_b is not None:
-        reasons_en.append(f"priced at AED {product.price_aed:.0f} within your AED {min_b:.0f}–{max_b:.0f} range")
-        reasons_ar.append(f"بسعر {product.price_aed:.0f} درهم ضمن ميزانيتك ({min_b:.0f}–{max_b:.0f} درهم)")
         signals.append("within_budget")
+        fit_en = f"priced at AED {product.price_aed:.0f} right inside your AED {min_b:.0f}–{max_b:.0f} range"
+        fit_ar = f"بسعر {product.price_aed:.0f} درهم ضمن ميزانيتك ({min_b:.0f}–{max_b:.0f} درهم)"
     elif max_b is not None:
-        reasons_en.append(f"priced at AED {product.price_aed:.0f}, strictly under your AED {max_b:.0f} budget")
-        reasons_ar.append(f"بسعر {product.price_aed:.0f} درهم، ضمن ميزانيتك المحددة (أقل من {max_b:.0f} درهم)")
         signals.append("within_budget")
+        if "concept_gift" in concepts:
+            fit_en = f"an authentic Emirati gift at AED {product.price_aed:.0f}, comfortably under your AED {max_b:.0f} budget"
+            fit_ar = f"هدية إماراتية أصيلة بسعر {product.price_aed:.0f} درهم ضمن ميزانيتك ({max_b:.0f} درهم)"
+        else:
+            fit_en = f"offered at AED {product.price_aed:.0f}, neatly within your AED {max_b:.0f} budget"
+            fit_ar = f"بسعر {product.price_aed:.0f} درهم، متوافق تماماً مع حد ميزانيتك ({max_b:.0f} درهم)"
     elif min_b is not None:
-        reasons_en.append(f"priced at AED {product.price_aed:.0f}, meeting your minimum of AED {min_b:.0f}")
-        reasons_ar.append(f"بسعر {product.price_aed:.0f} درهم، متوافق مع الحد الأدنى للميزانية")
         signals.append("within_budget")
+        fit_en = f"priced at AED {product.price_aed:.0f} to match your preferred tier"
+        fit_ar = f"بسعر {product.price_aed:.0f} درهم بما يتناسب مع النطاق المختار"
+    elif "concept_gift" in concepts:
+        fit_en = f"an inspired cultural gift piece at AED {product.price_aed:.0f}"
+        fit_ar = f"خيار تراثي أنيق للإهداء بسعر {product.price_aed:.0f} درهم"
+    elif "concept_dates" in concepts:
+        fit_en = f"tailored for Emirati majlis hospitality at AED {product.price_aed:.0f}"
+        fit_ar = f"مثالية لضيافة المجلس الإماراتي بسعر {product.price_aed:.0f} درهم"
+    else:
+        fit_en = f"a close craft match to your search at AED {product.price_aed:.0f}"
+        fit_ar = f"تنسجم بدقة مع طلبك بسعر {product.price_aed:.0f} درهم"
 
-    if exp_score >= 0.78 and product.artisan:
-        reasons_en.append(f"highlights an emerging Liwa artisan ({product.artisan.business_name_en})")
-        reasons_ar.append(f"يسلط الضوء على حرفي محلي في ليوا ({product.artisan.business_name_ar})")
-        signals.append("fair_exposure_boost")
-
-    if not reasons_en:
-        reasons_en.append(f"handcrafted {cat_en.lower()} available from Liwa")
-        reasons_ar.append(f"قطعة {cat_ar} مصنوعة يدوياً من واحة ليوا")
+    if not signals:
         signals.append("heritage_catalog")
 
-    expl_en = "Recommended because it " + ", ".join(reasons_en[:3]) + "."
-    expl_ar = "مقترح لأنه " + "، و".join(reasons_ar[:3]) + "."
+    expl_en = f"{lead_en} — {fit_en}."
+    expl_ar = f"{lead_ar} — {fit_ar}."
     return expl_en, expl_ar, signals
 
 
@@ -372,7 +406,8 @@ def recommend_products(
     rerank_same_list_penalty: float = 0.0,
 ) -> DiscoveryResponse:
     started = time.perf_counter()
-    active_weights = dict(SCORING_WEIGHTS)
+    # Production default uses pure relevance base weights + Phase 3 adaptive exposure-deficit tie-breaker
+    active_weights = dict(PRODUCTION_RELEVANCE_WEIGHTS if (use_adaptive_rerank and not weights_override) else SCORING_WEIGHTS)
     if weights_override:
         active_weights.update(weights_override)
         w_sum = sum(active_weights.values())

@@ -4,54 +4,54 @@
 
 @layer base {
   html {
-    background-color: #f8f5ee;
-    color: #222b26;
+    background-color: #faf8f4;
+    color: #1c2420;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #f8f5ee;
-    color: #222b26;
+    background-color: #faf8f4;
+    color: #1c2420;
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid #214e3b;
+    outline: 2px solid #1e4a38;
     outline-offset: 2px;
   }
 }
 
-/* Subtle Emirati woven geometric border accent */
+/* Subtle Emirati woven geometric gold accent */
 .liwa-pattern-strip {
   background-image: repeating-linear-gradient(
     45deg,
-    rgba(195, 163, 107, 0.16) 0px,
-    rgba(195, 163, 107, 0.16) 2px,
+    rgba(195, 163, 107, 0.22) 0px,
+    rgba(195, 163, 107, 0.22) 2px,
     transparent 2px,
-    transparent 10px
+    transparent 11px
   );
 }
 
 .heritage-card {
-  @apply rounded-2xl border border-sand/70 bg-white/90 shadow-card transition-all duration-200;
+  @apply rounded-2xl border border-sand/80 bg-white shadow-card transition-all duration-300;
 }
 
 .heritage-card:hover {
-  @apply border-sand-dark/80 shadow-soft;
+  @apply border-gold/70 shadow-soft;
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-palm px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-palm-light disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-palm px-5 py-2.5 text-sm font-semibold text-ivory shadow-sm transition-all duration-200 hover:bg-palm-light disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-sand-dark bg-white px-5 py-2.5 text-sm font-medium text-charcoal transition-colors hover:bg-sand-light disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-sand-dark/80 bg-white px-5 py-2.5 text-sm font-semibold text-charcoal transition-all duration-200 hover:border-palm/50 hover:bg-ivory hover:text-palm disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .btn-terracotta {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta px-5 py-2.5 text-sm font-semibold text-ivory shadow-sm transition-all duration-200 hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .input-field {
-  @apply w-full rounded-xl border border-sand-dark/70 bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted/60 focus:border-palm focus:outline-none focus:ring-2 focus:ring-palm/15;
+  @apply w-full rounded-xl border border-sand-dark/70 bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted/55 transition-colors focus:border-palm focus:outline-none focus:ring-2 focus:ring-palm/15;
 }

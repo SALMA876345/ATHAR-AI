@@ -9,29 +9,29 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ivory: "#F8F5EE",
+        ivory: "#FAF8F4",
         sand: {
-          DEFAULT: "#D8C3A5",
-          light: "#EFE7D8",
-          dark: "#BFA582",
+          DEFAULT: "#E5DDD0",
+          light: "#F5F1E9",
+          dark: "#CFC3B0",
         },
         palm: {
-          DEFAULT: "#214E3B",
-          light: "#2F6850",
-          dark: "#173729",
+          DEFAULT: "#1E4A38",
+          light: "#2B634C",
+          dark: "#143326",
         },
         terracotta: {
           DEFAULT: "#B66A50",
-          light: "#CE846B",
-          dark: "#96523B",
+          light: "#CC8268",
+          dark: "#945039",
         },
         charcoal: {
-          DEFAULT: "#222B26",
-          muted: "#4E5A53",
+          DEFAULT: "#1C2420",
+          muted: "#536058",
         },
         gold: {
           DEFAULT: "#C3A36B",
-          light: "#DFC89E",
+          light: "#DFC99F",
         },
       },
       fontFamily: {
@@ -40,8 +40,8 @@ const config: Config = {
         arabic: ['"IBM Plex Sans Arabic"', '"Segoe UI"', '"Tahoma"', "system-ui", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 8px 30px rgba(34, 43, 38, 0.06)",
-        card: "0 2px 14px rgba(34, 43, 38, 0.05)",
+        soft: "0 10px 36px rgba(28, 36, 32, 0.055)",
+        card: "0 2px 14px rgba(28, 36, 32, 0.04)",
       },
     },
   },
