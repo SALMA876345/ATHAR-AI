@@ -1,0 +1,23 @@
+# Optional Docker Compose configuration for ATHAR AI
+# Not required for local Windows execution — see .\scripts\start.ps1
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - CORS_ORIGINS=http://127.0.0.1:3000,http://localhost:3000
+      - FRONTEND_URL=http://127.0.0.1:3000
+      - AI_PROVIDER=auto
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1
+    depends_on:
+      - backend

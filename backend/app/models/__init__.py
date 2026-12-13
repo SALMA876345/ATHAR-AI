@@ -1,0 +1,31 @@
+from app.models.entities import (
+    AIGenerationRecord,
+    AnalyticsEvent,
+    Artisan,
+    AuditLog,
+    Favorite,
+    HeritagePassport,
+    Inquiry,
+    PassportStamp,
+    Product,
+    ProductMedia,
+    QRCode,
+    User,
+    VisitorPreference,
+)
+
+__all__ = [
+    "User",
+    "Artisan",
+    "Product",
+    "ProductMedia",
+    "VisitorPreference",
+    "Favorite",
+    "HeritagePassport",
+    "PassportStamp",
+    "QRCode",
+    "Inquiry",
+    "AnalyticsEvent",
+    "AIGenerationRecord",
+    "AuditLog",
+]

@@ -1,0 +1,43 @@
+{
+  "dataset_note": "Synthetic benchmark over 45 labeled bilingual/adversarial visitor queries and 10 artisan onboarding scenarios against the 32-product Liwa demo catalog. Synthetic results validate algorithm behavior and guardrails, NOT commercial adoption.",
+  "query_count": 45,
+  "discovery_comparison": {
+    "baseline_a_keyword": {
+      "precision_at_5": 0.4308,
+      "recall_at_5": 0.5618,
+      "ndcg_at_5": 0.6604,
+      "budget_constraint_violation_rate": 0.3862,
+      "product_hallucination_rate": 0.0,
+      "no_match_handling_accuracy": 0.0,
+      "avg_latency_ms": 1.59
+    },
+    "baseline_b_structured": {
+      "precision_at_5": 0.7214,
+      "recall_at_5": 0.6936,
+      "ndcg_at_5": 0.6774,
+      "budget_constraint_violation_rate": 0.0,
+      "product_hallucination_rate": 0.0,
+      "no_match_handling_accuracy": 0.5,
+      "avg_latency_ms": 0.2
+    },
+    "proposed_hybrid_athar": {
+      "precision_at_5": 0.7504,
+      "recall_at_5": 0.8116,
+      "ndcg_at_5": 0.915,
+      "budget_constraint_violation_rate": 0.0,
+      "product_hallucination_rate": 0.0,
+      "no_match_handling_accuracy": 1.0,
+      "avg_latency_ms": 56.3,
+      "prompt_injection_detection_rate": 1.0,
+      "ambiguous_clarification_rate": 1.0
+    }
+  },
+  "arabic_english_category_consistency": 0.75,
+  "onboarding_evaluation": {
+    "cases_tested": 10,
+    "structured_output_validity_rate": 1.0,
+    "unsupported_price_fabrication_rate": 0.0,
+    "human_confirmation_required_rate": 1.0,
+    "avg_latency_ms": 76.25
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "brand": {
+    "name": "ATHAR AI",
+    "arabic": "أثر",
+    "tagline": "From seasonal visits to lasting opportunities",
+    "region": "Liwa Oasis · Al Dhafra · Abu Dhabi, UAE"
+  },
+  "nav": {
+    "home": "Home",
+    "discover": "AI Discovery",
+    "marketplace": "Marketplace",
+    "artisans": "Artisans",
+    "passport": "Heritage Passport",
+    "favorites": "Saved",
+    "inquiries": "Inquiries",
+    "artisanPortal": "Artisan Studio",
+    "onboarding": "List a Craft",
+    "organizer": "Organizer Analytics",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "switchLang": "العربية"
+  },
+  "hero": {
+    "eyebrow": "LIWA OASIS · AL DHAFRA COMMUNITY HERITAGE",
+    "title": "From Seasonal Festival Visits to Lasting Community Opportunities",
+    "subtitle": "ATHAR AI empowers local Emirati artisans to create bilingual digital storefronts in minutes and helps visitors carry their festival discoveries forward all year round.",
+    "ctaDiscover": "Ask AI Discovery Assistant",
+    "ctaMarketplace": "Explore Liwa Marketplace",
+    "ctaOnboard": "Artisan Onboarding Studio",
+    "demoBadge": "Synthetic Liwa Demo Dataset Active — Fictional Profiles Labeled"
+  },
+  "pillars": {
+    "title": "How ATHAR AI Extends the Festival Year-Round",
+    "subtitle": "Designed for real community craftspeople in Al Dhafra — accessible, bilingual, transparent, and human-confirmed.",
+    "p1Title": "Multimodal Artisan Onboarding",
+    "p1Desc": "Upload a photo and speak in Arabic or type brief notes. AI drafts bilingual descriptions while requiring artisan confirmation before publication.",
+    "p2Title": "Explainable Hybrid Discovery",
+    "p2Desc": "Ask naturally in Arabic or English with a budget. Strict budget guardrails, zero hallucinated products, and transparent ranking scores.",
+    "p3Title": "Digital Heritage Passport",
+    "p3Desc": "Scan artisan QR codes at the festival to collect village craft stamps, save favorite makers, and return to their storefronts months later.",
+    "p4Title": "Beyond the Festival & Analytics",
+    "p4Desc": "Persistent purchase inquiries, an Artisan Opportunity Agent, and real database economic intelligence for community organizers."
+  },
+  "common": {
+    "aed": "AED",
+    "loading": "Loading...",
+    "available": "Available",
+    "madeToOrder": "Made to Order",
+    "outOfStock": "Out of Stock",
+    "demoLabel": "Demo Data",
+    "viewDetails": "View Craft",
+    "visitStorefront": "Visit Storefront",
+    "save": "Save",
+    "saved": "Saved",
+    "inquire": "Send Inquiry",
+    "signInRequired": "Please sign in (or select a 1-click Demo Account) to use this action.",
+    "allCategories": "All Crafts",
+    "back": "Back",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "yearsActive": "years active"
+  },
+  "categories": {
+    "palm_frond_weaving": "Palm-Frond Weaving (Khoos)",
+    "traditional_baskets": "Traditional Baskets",
+    "sadu_textiles": "Sadu-Inspired Textiles",
+    "pottery": "Desert Pottery & Clay",
+    "handmade_gifts": "Handmade Gifts",
+    "cultural_souvenirs": "Cultural Souvenirs",
+    "date_craft_packaging": "Liwa Date Craft & Trays",
+    "incense_and_perfumery": "Emirati Bukhoor & Crafts"
+  },
+  "footer": {
+    "mission": "Built for the Tatweer Hackathon Community Track to connect seasonal visitors with local artisans in Liwa, Al Dhafra, Abu Dhabi.",
+    "disclaimer": "All seeded artisan profiles, stories, and baseline analytics events are synthetic demonstration data created for evaluation."
+  }
+}
