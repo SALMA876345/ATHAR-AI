@@ -8,8 +8,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.entities import SavedJourney, User
+from app.models.entities import ParticipantFeedback, SavedJourney, User
 from app.security.auth import get_current_user, get_optional_user, record_audit_log, require_roles
+from app.security.sanitizer import sanitize_untrusted_text
 from app.services.analytics.analytics_service import log_analytics_event
 from app.services.impact.impact_simulator import PRESET_SCENARIOS, run_economic_continuity_simulation
 from app.services.journey.journey_service import plan_cultural_journey, save_user_journey
@@ -124,8 +125,8 @@ class MemoryClearRequest(BaseModel):
 
 
 @router.get("/memory/me")
-def get_my_cultural_memory(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return build_cultural_memory_experience(db, user)
+def get_my_cultural_memory(focus: str = "auto", user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return build_cultural_memory_experience(db, user, focus=focus)
 
 
 @router.post("/memory/clear")
@@ -173,3 +174,100 @@ def simulate_economic_impact(
     _user: Optional[User] = Depends(get_optional_user),
 ):
     return run_economic_continuity_simulation(payload.model_dump())
+
+
+# --- Priority 5: Real Participant Validation Feedback (Strictly Isolated from Synthetic Data) ---
+
+class ParticipantFeedbackRequest(BaseModel):
+    participant_code: str = Field(..., min_length=3, max_length=40)
+    participant_role: str = Field("visitor", min_length=2, max_length=40)
+    locale: str = Field("en", min_length=2, max_length=8)
+    consent_given: bool = True
+    ease_of_navigation: int = Field(..., ge=1, le=5)
+    clarity_of_solution: int = Field(..., ge=1, le=5)
+    ease_of_onboarding: int = Field(..., ge=1, le=5)
+    discovery_usefulness: int = Field(..., ge=1, le=5)
+    post_festival_saving_usefulness: int = Field(..., ge=1, le=5)
+    likelihood_to_use: int = Field(..., ge=1, le=5)
+    most_valuable_feature: str = Field("", max_length=1000)
+    main_difficulty: str = Field("", max_length=1000)
+    suggested_improvements: str = Field("", max_length=1000)
+
+
+@router.post("/feedback", status_code=status.HTTP_201_CREATED)
+def submit_participant_feedback(
+    payload: ParticipantFeedbackRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    row = ParticipantFeedback(
+        participant_code=sanitize_untrusted_text(payload.participant_code, 40),
+        participant_role=sanitize_untrusted_text(payload.participant_role, 40),
+        locale="ar" if payload.locale == "ar" else "en",
+        consent_given=bool(payload.consent_given),
+        ease_of_navigation=payload.ease_of_navigation,
+        clarity_of_solution=payload.clarity_of_solution,
+        ease_of_onboarding=payload.ease_of_onboarding,
+        discovery_usefulness=payload.discovery_usefulness,
+        post_festival_saving_usefulness=payload.post_festival_saving_usefulness,
+        likelihood_to_use=payload.likelihood_to_use,
+        most_valuable_feature=sanitize_untrusted_text(payload.most_valuable_feature, 1000),
+        main_difficulty=sanitize_untrusted_text(payload.main_difficulty, 1000),
+        suggested_improvements=sanitize_untrusted_text(payload.suggested_improvements, 1000),
+        is_genuine_participant=True,
+    )
+    db.add(row)
+    db.flush()
+    record_audit_log(db, "participant_feedback_submit", "participant_feedback", str(row.id), request=request)
+    db.commit()
+    db.refresh(row)
+    return {"id": row.id, "participant_code": row.participant_code, "recorded": True}
+
+
+@router.get("/feedback/summary")
+def get_participant_feedback_summary(
+    _user: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    rows = db.execute(select(ParticipantFeedback).order_by(ParticipantFeedback.created_at.desc())).scalars().all()
+    count = len(rows)
+
+    def _avg(vals: list[int]) -> Optional[float]:
+        return round(sum(vals) / len(vals), 2) if vals else None
+
+    return {
+        "genuine_responses_count": count,
+        "validation_complete_for_milestone_3": count >= 2,
+        "notice": (
+            "Contains ONLY genuine human participant submissions stored separately from synthetic demo data. "
+            "No synthetic or fabricated feedback is ever seeded into this table."
+        ),
+        "averages": {
+            "ease_of_navigation": _avg([r.ease_of_navigation for r in rows]),
+            "clarity_of_solution": _avg([r.clarity_of_solution for r in rows]),
+            "ease_of_onboarding": _avg([r.ease_of_onboarding for r in rows]),
+            "discovery_usefulness": _avg([r.discovery_usefulness for r in rows]),
+            "post_festival_saving_usefulness": _avg([r.post_festival_saving_usefulness for r in rows]),
+            "likelihood_to_use": _avg([r.likelihood_to_use for r in rows]),
+        },
+        "responses": [
+            {
+                "id": r.id,
+                "participant_code": r.participant_code,
+                "participant_role": r.participant_role,
+                "locale": r.locale,
+                "consent_given": r.consent_given,
+                "ease_of_navigation": r.ease_of_navigation,
+                "clarity_of_solution": r.clarity_of_solution,
+                "ease_of_onboarding": r.ease_of_onboarding,
+                "discovery_usefulness": r.discovery_usefulness,
+                "post_festival_saving_usefulness": r.post_festival_saving_usefulness,
+                "likelihood_to_use": r.likelihood_to_use,
+                "most_valuable_feature": r.most_valuable_feature,
+                "main_difficulty": r.main_difficulty,
+                "suggested_improvements": r.suggested_improvements,
+                "created_at": r.created_at,
+            }
+            for r in rows
+        ],
+    }

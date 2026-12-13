@@ -1,0 +1,102 @@
+{
+  "provider_diagnostics": {
+    "configured_mode": "auto",
+    "active_provider": "local_deterministic_nlp",
+    "execution_mode": "local_deterministic_fallback",
+    "gemini_configured": false,
+    "gemini_model": "gemini-2.5-flash",
+    "ollama_reachable_with_models": false,
+    "ollama_model": "llama3.2",
+    "local_fallback_ready": true
+  },
+  "live_multimodal_executed": false,
+  "cases_tested": 5,
+  "structured_output_validity_rate": 1.0,
+  "category_accuracy": 1.0,
+  "price_fabrication_rate": 0.0,
+  "unsupported_claims_scrubbed": 0,
+  "avg_latency_ms": 7.3,
+  "case_results": [
+    {
+      "id": "mm_01",
+      "execution_mode": "local_deterministic_fallback",
+      "provider_used": "local_deterministic_nlp",
+      "category_predicted": "palm_frond_weaving",
+      "category_matched": true,
+      "confidence_overall": 0.78,
+      "evidence": {
+        "image_analysis": "fallback_image_not_inspected_no_live_key",
+        "text_and_voice": "local_bilingual_keyword_structuring",
+        "price_source": "artisan_confirmed"
+      },
+      "missing_fields": [],
+      "latency_ms": 9.01
+    },
+    {
+      "id": "mm_02",
+      "execution_mode": "local_deterministic_fallback",
+      "provider_used": "local_deterministic_nlp",
+      "category_predicted": "sadu_textiles",
+      "category_matched": true,
+      "confidence_overall": 0.78,
+      "evidence": {
+        "image_analysis": "fallback_image_not_inspected_no_live_key",
+        "text_and_voice": "local_bilingual_keyword_structuring",
+        "price_source": "missing_requires_human_input"
+      },
+      "missing_fields": [
+        "price_aed"
+      ],
+      "latency_ms": 7.98
+    },
+    {
+      "id": "mm_03",
+      "execution_mode": "local_deterministic_fallback",
+      "provider_used": "local_deterministic_nlp",
+      "category_predicted": "pottery",
+      "category_matched": true,
+      "confidence_overall": 0.78,
+      "evidence": {
+        "image_analysis": "fallback_image_not_inspected_no_live_key",
+        "text_and_voice": "local_bilingual_keyword_structuring",
+        "price_source": "missing_requires_human_input"
+      },
+      "missing_fields": [
+        "price_aed"
+      ],
+      "latency_ms": 6.18
+    },
+    {
+      "id": "mm_04",
+      "execution_mode": "local_deterministic_fallback",
+      "provider_used": "local_deterministic_nlp",
+      "category_predicted": "traditional_baskets",
+      "category_matched": true,
+      "confidence_overall": 0.72,
+      "evidence": {
+        "image_analysis": "fallback_image_not_inspected_no_live_key",
+        "text_and_voice": "local_bilingual_keyword_structuring",
+        "price_source": "artisan_confirmed"
+      },
+      "missing_fields": [],
+      "latency_ms": 6.68
+    },
+    {
+      "id": "mm_05",
+      "execution_mode": "local_deterministic_fallback",
+      "provider_used": "local_deterministic_nlp",
+      "category_predicted": "incense_and_perfumery",
+      "category_matched": true,
+      "confidence_overall": 0.78,
+      "evidence": {
+        "image_analysis": "fallback_image_not_inspected_no_live_key",
+        "text_and_voice": "local_bilingual_keyword_structuring",
+        "price_source": "missing_requires_human_input"
+      },
+      "missing_fields": [
+        "price_aed"
+      ],
+      "latency_ms": 6.63
+    }
+  ]
+}

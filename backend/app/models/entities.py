@@ -268,3 +268,25 @@ class SavedJourney(Base):
     estimated_budget_aed: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     stops_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class ParticipantFeedback(Base):
+    """Stores GENUINE human participant validation responses strictly separate from synthetic demo data."""
+    __tablename__ = "participant_feedback"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    participant_code: Mapped[str] = mapped_column(String(40), index=True, nullable=False)
+    participant_role: Mapped[str] = mapped_column(String(40), default="visitor", nullable=False)
+    locale: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
+    consent_given: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    ease_of_navigation: Mapped[int] = mapped_column(Integer, nullable=False)
+    clarity_of_solution: Mapped[int] = mapped_column(Integer, nullable=False)
+    ease_of_onboarding: Mapped[int] = mapped_column(Integer, nullable=False)
+    discovery_usefulness: Mapped[int] = mapped_column(Integer, nullable=False)
+    post_festival_saving_usefulness: Mapped[int] = mapped_column(Integer, nullable=False)
+    likelihood_to_use: Mapped[int] = mapped_column(Integer, nullable=False)
+    most_valuable_feature: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    main_difficulty: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    suggested_improvements: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    is_genuine_participant: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

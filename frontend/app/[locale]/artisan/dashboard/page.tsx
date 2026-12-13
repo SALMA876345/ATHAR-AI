@@ -35,8 +35,15 @@ interface AgentResponse {
   artisan_id: number;
   artisan_name_en: string;
   artisan_name_ar: string;
+  focus?: string;
+  planner_mode?: string;
+  planner_rationale_en?: string;
+  planner_rationale_ar?: string;
+  max_steps?: number;
+  executed_tools?: string[];
+  skipped_tools?: string[];
   policy_guardrail: string;
-  action_log: { tool: string; status: string; summary: string }[];
+  action_log: { tool: string; status: string; summary: string; latency_ms?: number }[];
   opportunities: OpportunityItem[];
   latency_ms: number;
 }
@@ -52,6 +59,7 @@ export default function ArtisanDashboardPage({ params }: { params: { locale: str
   const [qrData, setQrData] = useState<{ svg: string; short_code: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [agentBusy, setAgentBusy] = useState(false);
+  const [agentFocus, setAgentFocus] = useState<"auto" | "inquiries" | "bilingual_copy" | "visibility">("auto");
   const [appliedMsg, setAppliedMsg] = useState("");
   const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
 
@@ -86,11 +94,12 @@ export default function ArtisanDashboardPage({ params }: { params: { locale: str
     );
   }
 
-  const runOpportunityAgent = async () => {
+  const runOpportunityAgent = async (customFocus?: "auto" | "inquiries" | "bilingual_copy" | "visibility") => {
+    const f = customFocus || agentFocus;
     setAgentBusy(true);
     setAppliedMsg("");
     try {
-      const res = await apiFetch<AgentResponse>("/agent/opportunities");
+      const res = await apiFetch<AgentResponse>(`/agent/opportunities?focus=${f}`);
       setAgentData(res);
     } finally {
       setAgentBusy(false);
@@ -198,18 +207,34 @@ export default function ArtisanDashboardPage({ params }: { params: { locale: str
                 : "Inspects bilingual completeness, heritage stories, low-visibility crafts, and unanswered inquiries. Prepares editable drafts requiring your approval — autonomous price changes are strictly prohibited."}
             </p>
           </div>
-          <button onClick={runOpportunityAgent} disabled={agentBusy} className="btn-primary shrink-0">
-            <Sparkles className="h-4 w-4" />
-            <span>
-              {agentBusy
-                ? isAr
-                  ? "جارٍ تشغيل الوكيل..."
-                  : "Running Agent Tools..."
-                : isAr
-                  ? "تشغيل وكيل الفرص الآن"
-                  : "Run Opportunity Agent"}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Agent Focus Mode"
+              value={agentFocus}
+              onChange={(e) => {
+                const next = e.target.value as "auto" | "inquiries" | "bilingual_copy" | "visibility";
+                setAgentFocus(next);
+              }}
+              className="input-field !w-auto !py-2 !text-xs"
+            >
+              <option value="auto">{isAr ? "نطاق شامل (تلقائي)" : "Focus: Full Auto Audit"}</option>
+              <option value="inquiries">{isAr ? "الاستفسارات العاجلة فقط" : "Focus: Urgent Inquiries Only"}</option>
+              <option value="bilingual_copy">{isAr ? "اكتمال النصوص ثنائية اللغة" : "Focus: Bilingual Copy & Stories"}</option>
+              <option value="visibility">{isAr ? "الظهور وطلب الزوار" : "Focus: Visibility & Demand"}</option>
+            </select>
+            <button onClick={() => runOpportunityAgent()} disabled={agentBusy} className="btn-primary shrink-0">
+              <Sparkles className="h-4 w-4" />
+              <span>
+                {agentBusy
+                  ? isAr
+                    ? "جارٍ تشغيل الوكيل..."
+                    : "Running Agent Tools..."
+                  : isAr
+                    ? "تشغيل وكيل الفرص الآن"
+                    : "Run Opportunity Agent"}
+              </span>
+            </button>
+          </div>
         </div>
 
         {appliedMsg && (
@@ -225,16 +250,39 @@ export default function ArtisanDashboardPage({ params }: { params: { locale: str
             <div className="rounded-2xl border border-sand bg-ivory p-4 lg:col-span-4">
               <p className="flex items-center gap-1.5 text-xs font-bold text-palm">
                 <Wrench className="h-4 w-4" />
-                {isAr ? "سجل استدعاءات أدوات الوكيل" : "Structured Agent Tool-Call Log"}
+                {isAr ? "سجل نشاط الوكيل والأدوات المختارة" : "Agent Activity & Tool Selection Trace"}
               </p>
+              {agentData.planner_mode && (
+                <p className="mt-1.5 text-[11px] text-charcoal-muted">
+                  <strong>{isAr ? "وضع المخطط:" : "Planner:"}</strong> {agentData.planner_mode} ·{" "}
+                  {agentData.executed_tools?.length || agentData.action_log.length}/{agentData.max_steps || 5}{" "}
+                  {isAr ? "خطوات" : "steps"}
+                </p>
+              )}
+              {agentData.planner_rationale_en && (
+                <p className="mt-1 text-[11px] italic text-charcoal">
+                  {isAr ? agentData.planner_rationale_ar : agentData.planner_rationale_en}
+                </p>
+              )}
               <div className="mt-3 space-y-2.5">
                 {agentData.action_log.map((step, i) => (
                   <div key={i} className="rounded-xl border border-sand/60 bg-white p-3 text-xs">
-                    <p className="font-mono font-bold text-charcoal">{step.tool}()</p>
+                    <div className="flex items-center justify-between gap-1">
+                      <p className="font-mono font-bold text-charcoal">{step.tool}()</p>
+                      {step.latency_ms !== undefined && (
+                        <span className="text-[10px] text-charcoal-muted">{step.latency_ms} ms</span>
+                      )}
+                    </div>
                     <p className="mt-1 text-charcoal-muted">{step.summary}</p>
                   </div>
                 ))}
               </div>
+              {agentData.skipped_tools && agentData.skipped_tools.length > 0 && (
+                <p className="mt-2.5 text-[10px] text-charcoal-muted">
+                  <strong>{isAr ? "أدوات تم تجاوزها للسياق:" : "Context-skipped tools:"}</strong>{" "}
+                  {agentData.skipped_tools.join(", ")}
+                </p>
+              )}
               <p className="mt-3 flex items-start gap-1.5 text-[11px] text-charcoal-muted">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-palm" />
                 <span>{agentData.policy_guardrail}</span>

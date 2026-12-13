@@ -215,10 +215,14 @@ class OnboardingAnalyzeRequest(BaseModel):
 
 class OnboardingAnalysisResponse(BaseModel):
     processing_mode: Literal["ai_live", "local_fallback", "manual"]
+    execution_mode: str = "local_deterministic_fallback"
     provider_used: str
     requires_human_confirmation: bool = True
     confirmed_facts: Dict[str, Any]
     ai_suggestions: Dict[str, Any]
+    confidence_indicators: Dict[str, float] = Field(default_factory=dict)
+    evidence_indicators: Dict[str, str] = Field(default_factory=dict)
+    unsupported_claims_flagged: List[str] = Field(default_factory=list)
     missing_fields: List[str]
     safety_notices: List[str]
     latency_ms: float

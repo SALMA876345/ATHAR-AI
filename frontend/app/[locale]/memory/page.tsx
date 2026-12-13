@@ -77,6 +77,7 @@ export default function AtharMemoryPage({ params }: { params: { locale: string }
   const { user, loading: authLoading, setOpenAuthModal } = useAuth();
 
   const [memory, setMemory] = useState<MemoryResponse | null>(null);
+  const [focus, setFocus] = useState<"auto" | "reconnect" | "availability" | "discoveries">("auto");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -91,14 +92,14 @@ export default function AtharMemoryPage({ params }: { params: { locale: string }
     setLoading(true);
     setError("");
     try {
-      const res = await apiFetch<MemoryResponse>("/memory/me");
+      const res = await apiFetch<MemoryResponse>(`/memory/me?focus=${focus}`);
       setMemory(res);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Could not load ATHAR Memory");
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, focus]);
 
   useEffect(() => {
     if (!authLoading) loadMemory();
@@ -172,6 +173,17 @@ export default function AtharMemoryPage({ params }: { params: { locale: string }
               )}
             </div>
             <div className="flex flex-wrap gap-2">
+              <select
+                aria-label="Memory Agent Focus"
+                value={focus}
+                onChange={(e) => setFocus(e.target.value as "auto" | "reconnect" | "availability" | "discoveries")}
+                className="input-field !w-auto !py-2 !text-xs"
+              >
+                <option value="auto">{isAr ? "الوكيل: تحليل شامل" : "Agent Focus: Full Memory"}</option>
+                <option value="reconnect">{isAr ? "الوكيل: إعادة التواصل فقط" : "Agent Focus: Reconnect Only"}</option>
+                <option value="availability">{isAr ? "الوكيل: فحص التوفر فقط" : "Agent Focus: Check Availability"}</option>
+                <option value="discoveries">{isAr ? "الوكيل: اكتشافات مشابهة" : "Agent Focus: Related Crafts"}</option>
+              </select>
               <Link href={`/${locale}/journey`} className="btn-secondary !py-2 !text-xs">
                 <Map className="h-3.5 w-3.5 text-palm" />
                 <span>{isAr ? "تخطيط رحلة جديدة" : "Plan New Journey"}</span>

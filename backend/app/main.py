@@ -12,7 +12,7 @@ from app.config import settings
 from app.database import SessionLocal, init_db
 from app.routers import ai, artisans, auth, engagement, phase2, products
 from app.security.sanitizer import rate_limiter
-from app.services.ai.providers import resolve_active_provider
+from app.services.ai.providers import get_provider_diagnostics
 
 
 @asynccontextmanager
@@ -81,12 +81,16 @@ def health_check():
     except Exception:
         db_ok = False
 
-    _, active_provider = resolve_active_provider()
+    diag = get_provider_diagnostics()
     return {
         "status": "ok" if db_ok else "degraded",
         "service": "athar-ai-backend",
         "version": settings.app_version,
         "database": "connected" if db_ok else "error",
-        "ai_provider_active": active_provider,
+        "ai_provider_active": diag["active_provider"],
+        "ai_execution_mode": diag["execution_mode"],
+        "gemini_configured": diag["gemini_configured"],
+        "gemini_model": diag["gemini_model"],
+        "ollama_reachable": diag["ollama_reachable_with_models"],
         "local_fallback_ready": True,
     }

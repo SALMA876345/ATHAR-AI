@@ -66,6 +66,7 @@ def discovery_recommend(
 
 @router.get("/agent/opportunities")
 def get_artisan_opportunities(
+    focus: str = "auto",
     user: User = Depends(require_roles("artisan", "organizer")),
     db: Session = Depends(get_db),
 ):
@@ -75,7 +76,7 @@ def get_artisan_opportunities(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="No artisan profile linked to this account yet.",
         )
-    return run_artisan_opportunity_agent(db, artisan)
+    return run_artisan_opportunity_agent(db, artisan, focus=focus)
 
 
 @router.post("/agent/opportunities/apply")

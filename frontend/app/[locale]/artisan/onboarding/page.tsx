@@ -37,9 +37,13 @@ const DEMO_SAMPLE_IMAGES = [
 
 interface AnalysisPayload {
   processing_mode: "ai_live" | "local_fallback" | "manual";
+  execution_mode?: string;
   provider_used: string;
   requires_human_confirmation: boolean;
   confirmed_facts: Record<string, unknown>;
+  confidence_indicators?: Record<string, number>;
+  evidence_indicators?: Record<string, string>;
+  unsupported_claims_flagged?: string[];
   ai_suggestions: {
     title_en: string;
     title_ar: string;
@@ -543,12 +547,17 @@ export default function ArtisanOnboardingPage({ params }: { params: { locale: st
                   </p>
                 </div>
                 <span className="rounded-full bg-palm/10 px-3 py-1 text-xs font-bold text-palm">
-                  {analysis.processing_mode === "ai_live"
-                    ? "AI Live Provider"
-                    : analysis.processing_mode === "local_fallback"
-                      ? "Local Structured Fallback"
-                      : "Manual Mode"}{" "}
+                  {analysis.execution_mode === "gemini_multimodal_live"
+                    ? `Live Gemini Multimodal (${analysis.provider_used})`
+                    : analysis.execution_mode === "ollama_local_live"
+                      ? `Live Ollama (${analysis.provider_used})`
+                      : analysis.processing_mode === "manual"
+                        ? "Manual Entry Mode"
+                        : "Local Deterministic Fallback"}{" "}
                   · {analysis.latency_ms} ms
+                  {analysis.confidence_indicators?.overall !== undefined
+                    ? ` · ${Math.round(analysis.confidence_indicators.overall * 100)}% conf`
+                    : ""}
                 </span>
               </div>
 

@@ -826,7 +826,9 @@ DEMO_PRODUCTS = [
 
 def seed_database(reset: bool = False) -> dict:
     if reset:
-        Base.metadata.drop_all(bind=engine)
+        # Preserve genuine human ParticipantFeedback rows strictly separate from synthetic demo resets!
+        tables_to_reset = [t for name, t in Base.metadata.tables.items() if name != "participant_feedback"]
+        Base.metadata.drop_all(bind=engine, tables=tables_to_reset)
     init_db()
 
     with SessionLocal() as db:

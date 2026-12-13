@@ -90,7 +90,7 @@ test.describe("ATHAR AI Phase 2 — Real Browser End-to-End Journeys & Visual Au
     await page.goto("/en/memory");
     await expect(page.getByText(/Your Liwa Cultural Memory Album/i)).toBeVisible();
     await expect(page.getByText(/Memory Agent Execution Log/i)).toBeVisible();
-    await expect(page.getByText(/retrieve_passport_stamps/i)).toBeVisible();
+    await expect(page.getByText(/retrieve_passport_history/i)).toBeVisible();
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "07-memory-agent-desktop.png"), fullPage: false });
 
@@ -118,12 +118,14 @@ test.describe("ATHAR AI Phase 2 — Real Browser End-to-End Journeys & Visual Au
     await page.getByRole("button", { name: /Confirm & Publish Listing/i }).click();
     await expect(page.getByText(/Your Bilingual Craft Listing Is Live/i)).toBeVisible();
 
-    // Artisan Studio Dashboard + Opportunity Agent
+    // Artisan Studio Dashboard + Context-Selective Bounded Opportunity Agent
     await page.goto("/en/artisan/dashboard");
     await expect(page.getByText(/ARTISAN OPPORTUNITY AGENT/i)).toBeVisible();
+    await page.getByLabel("Agent Focus Mode").selectOption("inquiries");
     await page.getByRole("button", { name: /Run Opportunity Agent/i }).click();
-    await expect(page.getByText(/inspect_product_completeness/i)).toBeVisible();
-    await page.waitForTimeout(500);
+    await expect(page.getByText(/inspect_unanswered_inquiries/i)).toBeVisible();
+    await expect(page.getByText(/Context-skipped tools/i)).toBeVisible();
+    await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "09-artisan-dashboard-agent-desktop.png"), fullPage: false });
   });
 
@@ -144,5 +146,16 @@ test.describe("ATHAR AI Phase 2 — Real Browser End-to-End Journeys & Visual Au
     await page.getByRole("button", { name: /Optimistic Scenario/i }).click();
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "11-impact-simulator-desktop.png"), fullPage: false });
+  });
+
+  test("6. Real Participant Validation Page (EN & AR RTL — Clean 0 Fake Entries)", async ({ page }) => {
+    await page.goto("/en/feedback");
+    await expect(page.getByText(/ATHAR AI Real Participant Feedback/i)).toBeVisible();
+    await expect(page.getByText(/Genuine participant responses recorded: 0/i)).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "12-participant-validation-desktop.png"), fullPage: false });
+
+    await page.goto("/ar/feedback");
+    await expect(page.locator("[dir='rtl']").first()).toBeVisible();
+    await expect(page.getByText(/استبيان تجربة منصة أثر/i)).toBeVisible();
   });
 });

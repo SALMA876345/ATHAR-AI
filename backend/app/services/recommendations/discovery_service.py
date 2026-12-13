@@ -31,6 +31,66 @@ SCORING_WEIGHTS = {
     "exposure_balance": 0.10,
 }
 
+# Rolling position-weighted exposure tracker for adaptive exposure-deficit reranking
+_ROLLING_ARTISAN_EXPOSURE: Counter[int] = Counter()
+
+
+def reset_rolling_exposure() -> None:
+    _ROLLING_ARTISAN_EXPOSURE.clear()
+
+
+def relevance_constrained_exposure_rerank(
+    scored_items: List[Tuple[float, DiscoveryRecommendationItem]],
+    top_k: int,
+    exposure_tracker: Optional[Dict[int, float]] = None,
+    relevance_tolerance: float = 0.12,
+    deficit_alpha: float = 0.08,
+    same_list_penalty: float = 0.06,
+) -> List[DiscoveryRecommendationItem]:
+    """
+    Phase 3 Relevance-Constrained Adaptive Exposure-Deficit Reranker.
+    1. Computes pure relevance order first.
+    2. For each slot r in 1..top_k, restricts candidate swaps ONLY to relevance-qualified items
+       within `relevance_tolerance` of the highest remaining relevance score (strict relevance guardrail!).
+    3. Scores qualified candidates by adaptive position-weighted exposure deficit + MMR artisan diversity,
+       then updates cumulative position-weighted exposure by 1/log2(r + 1).
+    """
+    if not scored_items:
+        return []
+    tracker = exposure_tracker if exposure_tracker is not None else _ROLLING_ARTISAN_EXPOSURE
+    remaining = list(scored_items)
+    selected: List[DiscoveryRecommendationItem] = []
+    list_artisan_counts: Counter[int] = Counter()
+
+    for rank in range(1, min(top_k, len(remaining)) + 1):
+        # Compute mean exposure across currently represented artisans in remaining pool
+        pool_aids = {item.product.artisan_id for _, item in remaining}
+        mean_exp = (sum(tracker.get(aid, 0.0) for aid in pool_aids) / max(len(pool_aids), 1)) if pool_aids else 0.0
+        max_rel = max(rel for rel, _ in remaining)
+
+        best_idx = 0
+        best_obj = -999.0
+        for idx, (rel_score, item) in enumerate(remaining):
+            # Strict relevance preservation constraint: never promote unqualified items!
+            if (max_rel - rel_score) > relevance_tolerance:
+                continue
+            aid = item.product.artisan_id
+            cur_exp = tracker.get(aid, 0.0)
+            deficit = max(0.0, (mean_exp - cur_exp) / (mean_exp + 1.0))
+            div_pen = same_list_penalty * list_artisan_counts[aid]
+            obj = rel_score + deficit_alpha * deficit - div_pen
+            if obj > best_obj:
+                best_obj = obj
+                best_idx = idx
+
+        _, picked = remaining.pop(best_idx)
+        selected.append(picked)
+        aid = picked.product.artisan_id
+        list_artisan_counts[aid] += 1
+        tracker[aid] = tracker.get(aid, 0.0) + (1.0 / math.log2(rank + 1))
+
+    return selected
+
 # Cross-lingual handicraft concept bridge (maps Arabic & English craft concepts to shared canonical concepts)
 CONCEPT_LEXICON: Dict[str, List[str]] = {
     "concept_khoos": ["khoos", "palm", "frond", "weaving", "woven", "leaf", "mat", "fan", "خوص", "سف", "نخيل", "سعف", "سرود", "مهفه"],
@@ -305,6 +365,11 @@ def recommend_products(
     user_id: Optional[int] = None,
     log_event: bool = True,
     weights_override: Optional[Dict[str, float]] = None,
+    use_adaptive_rerank: bool = True,
+    exposure_tracker: Optional[Dict[int, float]] = None,
+    rerank_tolerance: float = 0.04,
+    rerank_alpha: float = 0.04,
+    rerank_same_list_penalty: float = 0.0,
 ) -> DiscoveryResponse:
     started = time.perf_counter()
     active_weights = dict(SCORING_WEIGHTS)
@@ -491,10 +556,26 @@ def recommend_products(
         else:
             # When the query explicitly targets specific craft concepts, filter out clearly off-category tail items
             if constraints["inferred_categories"] and any(item.scores.category_match >= 0.8 for _, item in scored_items):
-                focused = [item for _, item in scored_items if item.scores.category_match >= 0.6 or item.scores.semantic_relevance >= 0.45]
-                recommendations = focused[: req.top_k] if focused else [item for _, item in scored_items[: req.top_k]]
+                qualified_pairs = [
+                    (sc, item)
+                    for sc, item in scored_items
+                    if item.scores.category_match >= 0.6 or item.scores.semantic_relevance >= 0.45
+                ]
+                working_pairs = qualified_pairs if qualified_pairs else scored_items
             else:
-                recommendations = [item for _, item in scored_items[: req.top_k]]
+                working_pairs = scored_items
+
+            if use_adaptive_rerank:
+                recommendations = relevance_constrained_exposure_rerank(
+                    working_pairs,
+                    top_k=req.top_k,
+                    exposure_tracker=exposure_tracker,
+                    relevance_tolerance=rerank_tolerance,
+                    deficit_alpha=rerank_alpha,
+                    same_list_penalty=rerank_same_list_penalty,
+                )
+            else:
+                recommendations = [item for _, item in working_pairs[: req.top_k]]
 
     latency_ms = round((time.perf_counter() - started) * 1000, 2)
 

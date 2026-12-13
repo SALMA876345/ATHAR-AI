@@ -465,3 +465,138 @@ def test_phase2_journey_memory_and_impact_innovations(client: TestClient):
     assert sc_b["hypothetical_economic_value_aed"] > sc_a["hypothetical_economic_value_aed"]
     assert len(sim["sensitivity_analysis"]) == 6
 
+
+def test_phase3_multimodal_guardrails_invalid_json_and_provider_failure(client: TestClient, monkeypatch):
+    from app.services.ai import onboarding_service as onb_mod
+    from app.services.ai.providers import BaseAIProvider
+
+    artisan_token = _login(client, "artisan@athar-demo.ae")
+    headers = {"Authorization": f"Bearer {artisan_token}"}
+
+    # 1. Provider returning invalid/incomplete JSON degrades safely to local fallback
+    class BrokenJsonProvider(BaseAIProvider):
+        name = "mock_broken"
+        execution_mode = "mock_live"
+        def is_available(self) -> bool:
+            return True
+        def generate_json(self, system_prompt, user_prompt, image_path=None):
+            return {"title_en": "x"}  # Fails ValidatedAIOnboardingOutput schema!
+
+    monkeypatch.setattr(onb_mod, "resolve_active_provider", lambda: (BrokenJsonProvider(), "mock_broken"))
+    r_inv = client.post(
+        "/api/v1/ai/onboarding/analyze",
+        headers=headers,
+        json={"artisan_name": "Test Workshop", "raw_description": "سلة خوص تراثية", "price_aed": None, "locale": "ar"},
+    )
+    assert r_inv.status_code == 200
+    d_inv = r_inv.json()
+    assert d_inv["processing_mode"] == "local_fallback"
+    assert any("invalid structured json" in n.lower() for n in d_inv["safety_notices"])
+
+    # 2. Provider injecting unsupported facts ('UNESCO certified', '100 years old', invented 'AED 99') gets scrubbed!
+    class HallucinatingProvider(BaseAIProvider):
+        name = "gemini"
+        execution_mode = "gemini_multimodal_live"
+        def is_available(self) -> bool:
+            return True
+        def generate_json(self, system_prompt, user_prompt, image_path=None):
+            return {
+                "title_en": "Handwoven Sadu Cushion",
+                "title_ar": "وسادة سدو منسوجة يدوياً",
+                "description_en": "UNESCO certified wool cushion priced at AED 99 with 100 years old heritage.",
+                "description_ar": "وسادة صوف منسوجة يدوياً بألوان الصحراء.",
+                "cultural_story_en": "Crafted in Liwa Oasis.",
+                "cultural_story_ar": "صُنعت في واحة ليوا.",
+                "category": "sadu_textiles",
+                "tags": ["sadu", "wool"],
+                "materials_en": "Wool",
+                "materials_ar": "صوف",
+                "visual_observations_en": "Geometric red and ivory stripes observed.",
+                "confidence": 0.91,
+            }
+
+    monkeypatch.setattr(onb_mod, "resolve_active_provider", lambda: (HallucinatingProvider(), "gemini"))
+    r_hal = client.post(
+        "/api/v1/ai/onboarding/analyze",
+        headers=headers,
+        json={
+            "artisan_name": "Hameem Studio",
+            "raw_description": "Wool Sadu cushion",
+            "price_aed": None,
+            "image_url": "/images/crafts/sadu-textiles.png",
+            "locale": "en",
+        },
+    )
+    assert r_hal.status_code == 200
+    d_hal = r_hal.json()
+    assert d_hal["execution_mode"] == "gemini_multimodal_live"
+    assert d_hal["confirmed_facts"]["price_aed"] is None
+    assert len(d_hal["unsupported_claims_flagged"]) >= 2
+    assert "unesco certified" not in d_hal["ai_suggestions"]["description_en"].lower()
+
+
+def test_phase3_agent_allowlist_step_limit_selective_tools_and_feedback(client: TestClient):
+    from pydantic import BaseModel
+    from app.database import SessionLocal
+    from app.models.entities import ParticipantFeedback
+    from app.services.ai.agent_runtime import AgentStepLimitError, BoundedAgentRuntime, ToolAuthorizationError, ToolSpec
+
+    class _Args(BaseModel):
+        pass
+
+    runtime = BoundedAgentRuntime(
+        agent_name="TestGuardAgent",
+        allowed_tools={"safe_tool"},
+        tools={"safe_tool": ToolSpec("safe_tool", "Safe read tool", _Args, lambda _a, _c: {"summary": "ok"})},
+        max_steps=2,
+    )
+
+    # Unauthorized tool blocked
+    with pytest.raises(ToolAuthorizationError):
+        runtime.invoke_tool("drop_all_tables", {}, {})
+
+    # Max steps strictly enforced
+    with pytest.raises(AgentStepLimitError):
+        runtime.execute_plan([{"tool": "safe_tool"}, {"tool": "safe_tool"}, {"tool": "safe_tool"}], {})
+
+    # Context-selective Opportunity Agent skips unrelated tools when focus='inquiries'
+    artisan_token = _login(client, "artisan@athar-demo.ae")
+    r_sel = client.get(
+        "/api/v1/agent/opportunities?focus=inquiries",
+        headers={"Authorization": f"Bearer {artisan_token}"},
+    )
+    assert r_sel.status_code == 200
+    sel_data = r_sel.json()
+    assert len(sel_data["executed_tools"]) == 2
+    assert len(sel_data["skipped_tools"]) >= 3
+
+    # Participant feedback persists cleanly and is isolated (then cleaned up so 0 fake entries remain!)
+    r_fb = client.post(
+        "/api/v1/feedback",
+        json={
+            "participant_code": "TEST-TEMP",
+            "participant_role": "visitor",
+            "locale": "en",
+            "consent_given": True,
+            "ease_of_navigation": 5,
+            "clarity_of_solution": 5,
+            "ease_of_onboarding": 4,
+            "discovery_usefulness": 5,
+            "post_festival_saving_usefulness": 5,
+            "likelihood_to_use": 5,
+            "most_valuable_feature": "Unit test check",
+        },
+    )
+    assert r_fb.status_code == 201
+    fb_id = r_fb.json()["id"]
+    summary = client.get("/api/v1/feedback/summary").json()
+    assert summary["genuine_responses_count"] >= 1
+
+    # Remove unit-test row immediately so genuine participant table remains strictly clean (0 fake responses!)
+    with SessionLocal() as db:
+        row = db.get(ParticipantFeedback, fb_id)
+        if row:
+            db.delete(row)
+            db.commit()
+
+

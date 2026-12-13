@@ -1,0 +1,152 @@
+{
+  "methodology": "Dev split (h01..h25, 25 queries) vs untouched Confirmation split (h26..h65, 40 queries). All original labels preserved untouched.",
+  "root_cause_of_phase2_paradox": "Phase 2 used static historical DB product_views rather than rolling recommendation exposure. Artisan 6 had low seeded DB views (20) yet was already one of the top-recommended artisans across queries (27 hits), so the static DB-view bonus boosted Artisan 6 further (27 -> 29) and worsened Gini from 0.1503 -> 0.1601.",
+  "dev_split_25q": {
+    "no_balancing_baseline": {
+      "strict_p5": 0.424,
+      "recall_5": 0.5983,
+      "ndcg_5": 0.6555,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.2646,
+      "position_weighted_gini": 0.2685,
+      "catalog_coverage": 0.9355,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 143.71
+    },
+    "phase2_static_10pct_db_views": {
+      "strict_p5": 0.432,
+      "recall_5": 0.6116,
+      "ndcg_5": 0.659,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.2823,
+      "position_weighted_gini": 0.2722,
+      "catalog_coverage": 0.9032,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 139.03
+    },
+    "phase3_adaptive_deficit_reranker_broad": {
+      "strict_p5": 0.376,
+      "recall_5": 0.5292,
+      "ndcg_5": 0.6068,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1886,
+      "position_weighted_gini": 0.1882,
+      "catalog_coverage": 0.8065,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 142.05
+    },
+    "phase3_strict_relevance_tiebreaker": {
+      "strict_p5": 0.416,
+      "recall_5": 0.585,
+      "ndcg_5": 0.6428,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.2241,
+      "position_weighted_gini": 0.2319,
+      "catalog_coverage": 0.9032,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 136.64
+    }
+  },
+  "untouched_confirmation_split_40q": {
+    "no_balancing_baseline": {
+      "strict_p5": 0.5929,
+      "recall_5": 0.8571,
+      "ndcg_5": 0.9046,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1346,
+      "position_weighted_gini": 0.1209,
+      "catalog_coverage": 0.9677,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 141.52
+    },
+    "phase2_static_10pct_db_views": {
+      "strict_p5": 0.5857,
+      "recall_5": 0.8499,
+      "ndcg_5": 0.9019,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1385,
+      "position_weighted_gini": 0.1323,
+      "catalog_coverage": 0.9355,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 138.79
+    },
+    "phase3_adaptive_deficit_reranker_broad": {
+      "strict_p5": 0.55,
+      "recall_5": 0.7993,
+      "ndcg_5": 0.8642,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1212,
+      "position_weighted_gini": 0.1052,
+      "catalog_coverage": 0.9032,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 151.45
+    },
+    "phase3_strict_relevance_tiebreaker": {
+      "strict_p5": 0.5929,
+      "recall_5": 0.8571,
+      "ndcg_5": 0.9051,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1365,
+      "position_weighted_gini": 0.1183,
+      "catalog_coverage": 0.9677,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 158.72
+    }
+  },
+  "full_65q_reference": {
+    "no_balancing_baseline": {
+      "strict_p5": 0.5132,
+      "recall_5": 0.735,
+      "ndcg_5": 0.7871,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1503,
+      "position_weighted_gini": 0.1546,
+      "catalog_coverage": 1.0,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 154.31
+    },
+    "phase2_static_10pct_db_views": {
+      "strict_p5": 0.5132,
+      "recall_5": 0.7375,
+      "ndcg_5": 0.7873,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1601,
+      "position_weighted_gini": 0.1603,
+      "catalog_coverage": 1.0,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 164.42
+    },
+    "phase3_adaptive_deficit_reranker_broad": {
+      "strict_p5": 0.4717,
+      "recall_5": 0.6757,
+      "ndcg_5": 0.7458,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1262,
+      "position_weighted_gini": 0.1112,
+      "catalog_coverage": 0.9355,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 147.63
+    },
+    "phase3_strict_relevance_tiebreaker": {
+      "strict_p5": 0.5094,
+      "recall_5": 0.7287,
+      "ndcg_5": 0.7822,
+      "budget_violation_rate": 0.0,
+      "count_gini": 0.1514,
+      "position_weighted_gini": 0.1366,
+      "catalog_coverage": 1.0,
+      "artisan_coverage": 1.0,
+      "median_latency_ms": 149.05
+    }
+  },
+  "confirmation_verdict": {
+    "broad_reranker_pos_gini_delta": -0.0157,
+    "broad_reranker_ndcg_delta": -0.0404,
+    "strict_tiebreaker_pos_gini_improved": true,
+    "strict_tiebreaker_pos_gini_delta": -0.0026,
+    "strict_tiebreaker_count_gini_delta": 0.0019,
+    "strict_tiebreaker_ndcg_delta": 0.0005,
+    "relevance_preserved_within_1pct": true,
+    "adopt_strict_tiebreaker": true
+  }
+}

@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { getDictionary, isRTL, normalizeLocale } from "@/lib/i18n";
 import { Navbar } from "@/components/ui/Navbar";
 import { AuthModal } from "@/components/ui/AuthModal";
@@ -34,6 +35,12 @@ export default function LocaleLayout({
             </div>
             <div className="text-sm text-sand-light/85">
               <p>{dict.footer.mission}</p>
+              <Link
+                href={`/${locale}/feedback`}
+                className="mt-3 inline-flex items-center rounded-lg border border-gold/50 px-3 py-1.5 text-xs font-semibold text-gold-light hover:bg-white/10"
+              >
+                {locale === "ar" ? "شارك بتقييمك (استبيان اختبار حقيقي)" : "Real Participant Validation Feedback"}
+              </Link>
             </div>
             <div className="rounded-xl border border-sand/20 bg-white/5 p-4 text-xs leading-relaxed text-sand-light/80">
               <p className="font-semibold text-gold-light">
