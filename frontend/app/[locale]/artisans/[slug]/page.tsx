@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Heart, MapPin, MessageSquare, QrCode, Sparkles } from "lucide-react";
+import { Award, CheckCircle2, ExternalLink, Heart, MapPin, MessageSquare, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { apiFetch, Artisan, getSessionId, Product } from "@/lib/api";
 import { getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth-context";
@@ -110,6 +110,8 @@ export default function ArtisanStorefrontPage({
   const specialty = localizedField(locale, artisan.craft_specialty_en, artisan.craft_specialty_ar);
   const bio = localizedField(locale, artisan.bio_en, artisan.bio_ar);
   const story = localizedField(locale, artisan.heritage_story_en, artisan.heritage_story_ar);
+  const isSourceVerified = artisan.listing_type === "source_verified_public";
+  const canInquireDirectly = !isSourceVerified || Boolean(artisan.is_participating_seller);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -124,11 +126,16 @@ export default function ArtisanStorefrontPage({
               <MapPin className="h-3.5 w-3.5 text-terracotta" />
               {artisan.village}, {localizedField(locale, artisan.location_en, artisan.location_ar)}
             </span>
-            {artisan.is_demo && (
+            {isSourceVerified ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-palm px-2.5 py-0.5 text-[11px] font-semibold text-ivory">
+                <ShieldCheck className="h-3.5 w-3.5 text-gold" />
+                {isAr ? "جهة عامة موثّقة المصدر (ليست شريكاً في أثر)" : "Source-Verified Public Seller (Not an ATHAR Partner)"}
+              </span>
+            ) : artisan.is_demo ? (
               <span className="rounded-full bg-charcoal px-2.5 py-0.5 text-[11px] text-ivory">
                 {isAr ? "ملف تجريبي افتراضي" : "Fictional Demo Profile"}
               </span>
-            )}
+            ) : null}
           </div>
 
           <h1 className="mt-3 font-serif text-3xl font-bold text-charcoal sm:text-4xl">{name}</h1>
@@ -146,12 +153,24 @@ export default function ArtisanStorefrontPage({
           <div className="mt-6 flex flex-wrap gap-3">
             <button onClick={handleSaveArtisan} className="btn-secondary">
               <Heart className={`h-4 w-4 ${savedArtisan ? "fill-terracotta text-terracotta" : ""}`} />
-              <span>{savedArtisan ? (isAr ? "تم حفظ الحرفي" : "Artisan Saved") : isAr ? "حفظ الحرفي للمستقبل" : "Save Artisan"}</span>
+              <span>{savedArtisan ? (isAr ? "تم الحفظ" : "Saved") : isAr ? "حفظ للمستقبل" : "Save Seller"}</span>
             </button>
-            <button onClick={() => setOpenGeneralInquiry(true)} className="btn-primary">
-              <MessageSquare className="h-4 w-4" />
-              <span>{isAr ? "استفسار طلب بعد المهرجان" : "Post-Festival Inquiry"}</span>
-            </button>
+            {!canInquireDirectly && artisan.source_url ? (
+              <a
+                href={artisan.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+              >
+                <span>{isAr ? "زيارة الموقع الرسمي للبائع" : "View Original Seller Website"}</span>
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            ) : (
+              <button onClick={() => setOpenGeneralInquiry(true)} className="btn-primary">
+                <MessageSquare className="h-4 w-4" />
+                <span>{isAr ? "استفسار طلب بعد المهرجان" : "Post-Festival Inquiry"}</span>
+              </button>
+            )}
             <button onClick={handleCollectStamp} className="btn-terracotta">
               <Award className="h-4 w-4" />
               <span>{isAr ? "جمع ختم جواز التراث" : "Collect Passport Stamp"}</span>

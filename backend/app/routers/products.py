@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.config import settings
 from app.database import get_db
-from app.models.entities import Artisan, Product, ProductMedia, User
-from app.schemas.api import ALLOWED_CATEGORIES, ProductCreateRequest, ProductOut, ProductUpdateRequest
+from app.models.entities import Artisan, CulturalStory, Product, ProductMedia, User
+from app.schemas.api import ALLOWED_CATEGORIES, CulturalStoryOut, ProductCreateRequest, ProductOut, ProductUpdateRequest
 from app.security.auth import get_current_user, get_optional_user, record_audit_log, require_roles
 from app.security.sanitizer import (
     read_upload_bounded,
@@ -34,6 +34,66 @@ def list_categories():
     ]
 
 
+@router.get("/cultural-stories", response_model=List[CulturalStoryOut])
+def list_cultural_stories(
+    craft_key: Optional[str] = Query(None, max_length=80),
+    db: Session = Depends(get_db),
+):
+    stmt = select(CulturalStory).order_by(CulturalStory.id.asc())
+    if craft_key:
+        # Map related craft keys to the 7 core stories when exact match isn't found
+        alias = {
+            "date_craft_packaging": "liwa_dates",
+            "traditional_baskets": "palm_frond_weaving",
+            "mabkhara_burners": "incense_and_perfumery",
+            "handmade_gifts": "liwa_dates",
+            "traditional_foods": "liwa_dates",
+            "household_crafts": "palm_frond_weaving",
+            "contemporary_emirati_crafts": "talli_embroidery",
+            "heritage_jewelry": "al_talli_embroidery",
+            "cultural_souvenirs": "al_sadu_weaving",
+        }.get(craft_key, craft_key)
+        exact = db.execute(select(CulturalStory).where(CulturalStory.craft_key == craft_key)).scalars().all()
+        if exact:
+            return exact
+        mapped = db.execute(select(CulturalStory).where(CulturalStory.craft_key == alias)).scalars().all()
+        if mapped:
+            return mapped
+    return db.execute(stmt).scalars().all()
+
+
+@router.get("/catalog/summary")
+def get_catalog_summary(db: Session = Depends(get_db)):
+    artisans = db.execute(select(Artisan)).scalars().all()
+    products = db.execute(select(Product).where(Product.is_published == True)).scalars().all()  # noqa: E712
+    stories_count = len(db.execute(select(CulturalStory.id)).scalars().all())
+    verified_businesses = [a for a in artisans if a.listing_type == "source_verified_public"]
+    participating_sellers = [a for a in artisans if a.listing_type == "participating_artisan" or a.is_participating_seller]
+    demo_artisans = [a for a in artisans if a.listing_type == "demo" or a.is_demo]
+
+    verified_products = [p for p in products if p.listing_type == "source_verified_public"]
+    participating_products = [p for p in products if p.listing_type == "participating_artisan"]
+    demo_products = [p for p in products if p.listing_type == "demo" or p.is_demo]
+
+    liwa_dhafra_verified = [
+        p for p in verified_products
+        if p.artisan and ("liwa" in (p.artisan.region or p.artisan.village or "").lower() or "dhafra" in (p.artisan.region or p.artisan.village or "").lower())
+    ]
+    return {
+        "researched_businesses": len(verified_businesses),
+        "consenting_participating_sellers": len(participating_sellers),
+        "demo_workshops": len(demo_artisans),
+        "verified_products": len(verified_products),
+        "verified_liwa_al_dhafra_products": len(liwa_dhafra_verified),
+        "verified_products_with_published_price": sum(1 for p in verified_products if p.price_aed is not None),
+        "verified_products_price_on_request": sum(1 for p in verified_products if p.price_aed is None),
+        "participating_products": len(participating_products),
+        "demo_products": len(demo_products),
+        "total_published_products": len(products),
+        "cultural_stories_count": stories_count,
+    }
+
+
 @router.get("/products", response_model=List[ProductOut])
 def list_products(
     search: Optional[str] = Query(None, max_length=160),
@@ -42,7 +102,11 @@ def list_products(
     max_price: Optional[float] = Query(None, gt=0),
     artisan_id: Optional[int] = Query(None),
     availability: Optional[str] = Query(None),
-    sort: str = Query("newest"),
+    catalog_mode: str = Query("all"),
+    listing_type: Optional[str] = Query(None),
+    region: Optional[str] = Query(None, max_length=100),
+    priced_only: bool = Query(False),
+    sort: str = Query("featured"),
     db: Session = Depends(get_db),
 ):
     stmt = (
@@ -50,25 +114,34 @@ def list_products(
         .options(joinedload(Product.artisan))
         .where(Product.is_published == True)  # noqa: E712
     )
+    if listing_type in {"source_verified_public", "participating_artisan", "demo"}:
+        stmt = stmt.where(Product.listing_type == listing_type)
+    elif catalog_mode == "verified_only":
+        stmt = stmt.where(Product.listing_type.in_(["source_verified_public", "participating_artisan"]))
+    elif catalog_mode == "demo":
+        stmt = stmt.where(Product.listing_type == "demo")
+
     if category and category in ALLOWED_CATEGORIES:
         stmt = stmt.where(Product.category == category)
     if min_price is not None:
-        stmt = stmt.where(Product.price_aed >= min_price)
+        stmt = stmt.where(Product.price_aed.is_not(None), Product.price_aed >= min_price)
     if max_price is not None:
-        stmt = stmt.where(Product.price_aed <= max_price)
+        stmt = stmt.where(Product.price_aed.is_not(None), Product.price_aed <= max_price)
+    if priced_only:
+        stmt = stmt.where(Product.price_aed.is_not(None))
     if artisan_id is not None:
         stmt = stmt.where(Product.artisan_id == artisan_id)
-    if availability in {"available", "made_to_order", "out_of_stock"}:
+    if availability in {"available", "made_to_order", "out_of_stock", "check_with_seller"}:
         stmt = stmt.where(Product.availability_status == availability)
 
-    if sort == "price_asc":
-        stmt = stmt.order_by(Product.price_aed.asc())
-    elif sort == "price_desc":
-        stmt = stmt.order_by(Product.price_aed.desc())
-    else:
-        stmt = stmt.order_by(Product.created_at.desc())
+    rows = db.execute(stmt.order_by(Product.created_at.desc())).scalars().unique().all()
 
-    rows = db.execute(stmt).scalars().unique().all()
+    if region and region.strip():
+        rn = region.strip().lower()
+        rows = [
+            p for p in rows
+            if p.artisan and (rn in (p.artisan.region or "").lower() or rn in (p.artisan.village or "").lower() or rn in (p.artisan.location_en or "").lower())
+        ]
 
     if search and search.strip():
         q = normalize_arabic(search.strip()).lower()
@@ -78,10 +151,20 @@ def list_products(
                 f"{p.title_en} {p.title_ar} {p.description_en} {p.description_ar} {p.materials_en} {p.materials_ar} {p.tags_json} {p.category}"
             ).lower()
             if p.artisan:
-                hay += " " + normalize_arabic(f"{p.artisan.business_name_en} {p.artisan.business_name_ar} {p.artisan.village}").lower()
+                hay += " " + normalize_arabic(
+                    f"{p.artisan.business_name_en} {p.artisan.business_name_ar} {p.artisan.village} {p.artisan.region}"
+                ).lower()
             if all(tok in hay for tok in q.split()[:6]):
                 filtered.append(p)
         rows = filtered
+
+    if sort == "price_asc":
+        rows.sort(key=lambda p: (p.price_aed is None, p.price_aed if p.price_aed is not None else 999999.0))
+    elif sort == "price_desc":
+        rows.sort(key=lambda p: (p.price_aed is None, -(p.price_aed if p.price_aed is not None else -1.0)))
+    elif sort == "featured":
+        tier_rank = {"participating_artisan": 0, "source_verified_public": 1, "demo": 2}
+        rows.sort(key=lambda p: (tier_rank.get(p.listing_type, 2), p.price_aed is None, p.id))
 
     return [serialize_product(p) for p in rows]
 
@@ -141,6 +224,36 @@ def get_product_detail(
     return serialize_product(product)
 
 
+@router.get("/products/{product_id}/related", response_model=List[ProductOut])
+def get_related_products(
+    product_id: int,
+    limit: int = Query(4, ge=1, le=8),
+    db: Session = Depends(get_db),
+):
+    current = db.get(Product, product_id)
+    if not current:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found.")
+    rows = (
+        db.execute(
+            select(Product)
+            .options(joinedload(Product.artisan))
+            .where(Product.is_published == True, Product.id != product_id)  # noqa: E712
+        )
+        .scalars()
+        .unique()
+        .all()
+    )
+    rows.sort(
+        key=lambda p: (
+            0 if p.category == current.category else 1,
+            0 if p.listing_type == current.listing_type else 1,
+            0 if p.artisan_id != current.artisan_id else 1,
+            p.id,
+        )
+    )
+    return [serialize_product(p) for p in rows[:limit]]
+
+
 @router.post("/products", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
 def create_product(
     payload: ProductCreateRequest,
@@ -188,10 +301,12 @@ def create_product(
         stock_quantity=payload.stock_quantity,
         dimensions_note=sanitize_untrusted_text(payload.dimensions_note, 160),
         image_url=validate_safe_media_url(payload.image_url),
+        listing_type="demo" if artisan.is_demo else "participating_artisan",
+        verification_status="demo_synthetic" if artisan.is_demo else "artisan_confirmed",
         is_published=payload.is_published,
         human_confirmed=True,
         ai_generated_metadata_json=json.dumps(payload.ai_generated_metadata or {}, ensure_ascii=False),
-        is_demo=False,
+        is_demo=bool(artisan.is_demo),
     )
     db.add(product)
     db.flush()
@@ -263,6 +378,36 @@ def update_product(
     db.commit()
     db.refresh(product)
     return serialize_product(product)
+
+
+@router.get("/products/{product_id}/related", response_model=List[ProductOut])
+def get_related_products(
+    product_id: int,
+    limit: int = Query(4, ge=1, le=8),
+    db: Session = Depends(get_db),
+):
+    current = db.get(Product, product_id)
+    if not current:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found.")
+    rows = (
+        db.execute(
+            select(Product)
+            .options(joinedload(Product.artisan))
+            .where(Product.is_published == True, Product.id != product_id)  # noqa: E712
+        )
+        .scalars()
+        .unique()
+        .all()
+    )
+    rows.sort(
+        key=lambda p: (
+            0 if p.category == current.category else 1,
+            0 if p.listing_type == current.listing_type else 1,
+            0 if p.artisan_id != current.artisan_id else 1,
+            p.id,
+        )
+    )
+    return [serialize_product(p) for p in rows[:limit]]
 
 
 @router.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)

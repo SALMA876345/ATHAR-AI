@@ -1,0 +1,344 @@
+{
+  "backend_health": {
+    "status": "ok",
+    "service": "athar-ai-backend",
+    "version": "1.0.0",
+    "database": "connected",
+    "ai_provider_active": "local_deterministic_nlp",
+    "ai_execution_mode": "local_deterministic_fallback",
+    "gemini_configured": false,
+    "gemini_model": "gemini-2.5-flash",
+    "ollama_reachable": false,
+    "local_fallback_ready": true
+  },
+  "catalog_summary": {
+    "researched_businesses": 12,
+    "consenting_participating_sellers": 0,
+    "demo_workshops": 10,
+    "verified_products": 71,
+    "verified_liwa_al_dhafra_products": 36,
+    "verified_products_with_published_price": 57,
+    "verified_products_price_on_request": 14,
+    "participating_products": 0,
+    "demo_products": 32,
+    "total_published_products": 103,
+    "cultural_stories_count": 7
+  },
+  "routes_checked": [
+    {
+      "name": "home_en",
+      "path": "/en",
+      "status": 200,
+      "overflow": false,
+      "img_count": 15,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 8207,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "marketplace_en",
+      "path": "/en/marketplace",
+      "status": 200,
+      "overflow": false,
+      "img_count": 71,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 24026,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "discover_en",
+      "path": "/en/discover",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 1140,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "product_verified_priced_en",
+      "path": "/en/products/33",
+      "status": 200,
+      "overflow": false,
+      "img_count": 4,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 3328,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "product_verified_por_en",
+      "path": "/en/products/66",
+      "status": 200,
+      "overflow": false,
+      "img_count": 4,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 3605,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "artisans_en",
+      "path": "/en/artisans",
+      "status": 200,
+      "overflow": false,
+      "img_count": 12,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 5031,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "seller_verified_en",
+      "path": "/en/artisans/liwa-dates-factory-al-dhafra",
+      "status": 200,
+      "overflow": false,
+      "img_count": 33,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 11281,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "journey_en",
+      "path": "/en/journey",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 1612,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "passport_en",
+      "path": "/en/passport",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 3011,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "memory_en",
+      "path": "/en/memory",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 836,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "favorites_en",
+      "path": "/en/favorites",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 765,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "inquiries_en",
+      "path": "/en/inquiries",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 784,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "onboarding_en",
+      "path": "/en/artisan/onboarding",
+      "status": 200,
+      "overflow": false,
+      "img_count": 1,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 1335,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "artisan_dashboard_en",
+      "path": "/en/artisan/dashboard",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 813,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "artisan_products_en",
+      "path": "/en/artisan/products",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 813,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "organizer_dashboard_en",
+      "path": "/en/organizer/dashboard",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 833,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "impact_simulator_en",
+      "path": "/en/organizer/impact",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 2912,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "feedback_en",
+      "path": "/en/feedback",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 1522,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "home_ar",
+      "path": "/ar",
+      "status": 200,
+      "overflow": false,
+      "img_count": 15,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 6519,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "marketplace_ar",
+      "path": "/ar/marketplace",
+      "status": 200,
+      "overflow": false,
+      "img_count": 71,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 20661,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "discover_ar",
+      "path": "/ar/discover",
+      "status": 200,
+      "overflow": false,
+      "img_count": 0,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 930,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "product_verified_ar",
+      "path": "/ar/products/33",
+      "status": 200,
+      "overflow": false,
+      "img_count": 4,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 2655,
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "name": "artisans_ar",
+      "path": "/ar/artisans",
+      "status": 200,
+      "overflow": false,
+      "img_count": 12,
+      "broken_images": [],
+      "dir": "ltr",
+      "text_len": 4065,
+      "console_errors": [],
+      "page_errors": []
+    }
+  ],
+  "interactive_checks": {
+    "arabic_gulf_discovery_200": {
+      "budget_chip_200": true,
+      "has_explain_ai": true
+    },
+    "mobile_checks": [
+      {
+        "name": "home_en_mobile",
+        "overflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "brokenImgs": 0
+      },
+      {
+        "name": "marketplace_en_mobile",
+        "overflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "brokenImgs": 0
+      },
+      {
+        "name": "marketplace_ar_mobile",
+        "overflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "brokenImgs": 0
+      },
+      {
+        "name": "product_verified_mobile",
+        "overflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "brokenImgs": 0
+      }
+    ]
+  },
+  "total_console_errors": 0,
+  "total_broken_images": 0,
+  "total_overflow_failures": 0
+}

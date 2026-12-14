@@ -125,15 +125,18 @@ def plan_cultural_journey(
         cultural_target_cats.update(CULTURAL_THEME_MAP.get(theme, []))
     interest_set = {c.strip().lower() for c in product_interests if c.strip()}
 
-    # Build candidate pool (only real DB artisans with published available/made-to-order products <= budget)
+    # Build candidate pool (only participating artisans or labeled demo festival booths with published priced products <= budget)
+    # NEVER fabricate synthetic festival booth numbers or walking minutes for non-participating external public businesses!
     candidates: List[Dict[str, Any]] = []
     for art in artisans:
         if art.id in exclude_set:
             continue
+        if getattr(art, "listing_type", "demo") == "source_verified_public" and not getattr(art, "is_participating_seller", False):
+            continue
         eligible_products = [
             p
             for p in art.products
-            if p.is_published and p.availability_status != "out_of_stock" and p.price_aed <= budget_aed
+            if p.is_published and p.availability_status != "out_of_stock" and p.price_aed is not None and p.price_aed <= budget_aed
         ]
         if not eligible_products:
             continue

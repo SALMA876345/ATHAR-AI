@@ -23,30 +23,37 @@ router = APIRouter(prefix="/artisans", tags=["Artisans"])
 def list_artisans(
     search: Optional[str] = Query(None, max_length=120),
     village: Optional[str] = Query(None, max_length=100),
+    catalog_mode: str = Query("all"),
+    listing_type: Optional[str] = Query(None),
     db: Session = Depends(get_db),
 ):
-    artisans = (
-        db.execute(
-            select(Artisan)
-            .options(joinedload(Artisan.products), joinedload(Artisan.qr_code))
-            .order_by(Artisan.created_at.desc())
-        )
-        .scalars()
-        .unique()
-        .all()
+    stmt = (
+        select(Artisan)
+        .options(joinedload(Artisan.products), joinedload(Artisan.qr_code))
+        .order_by(Artisan.created_at.desc())
     )
+    if listing_type in {"source_verified_public", "participating_artisan", "demo"}:
+        stmt = stmt.where(Artisan.listing_type == listing_type)
+    elif catalog_mode == "verified_only":
+        stmt = stmt.where(Artisan.listing_type.in_(["source_verified_public", "participating_artisan"]))
+    elif catalog_mode == "demo":
+        stmt = stmt.where(Artisan.listing_type == "demo")
+
+    artisans = db.execute(stmt).scalars().unique().all()
     results = []
     q_norm = normalize_arabic(search or "").lower().strip()
     for a in artisans:
-        if village and village.lower() not in a.village.lower():
+        if village and village.lower() not in (a.village or "").lower() and village.lower() not in (a.region or "").lower():
             continue
         if q_norm:
             hay = normalize_arabic(
-                f"{a.business_name_en} {a.business_name_ar} {a.craft_specialty_en} {a.craft_specialty_ar} {a.village}"
+                f"{a.business_name_en} {a.business_name_ar} {a.craft_specialty_en} {a.craft_specialty_ar} {a.village} {a.region}"
             ).lower()
             if q_norm not in hay:
                 continue
         results.append(serialize_artisan(a))
+    tier_rank = {"participating_artisan": 0, "source_verified_public": 1, "demo": 2}
+    results.sort(key=lambda a: (tier_rank.get(a.listing_type, 2), -a.product_count, a.id))
     return results
 
 

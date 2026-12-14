@@ -24,6 +24,7 @@ frontend/playwright-results.json
 *.db
 *.db-wal
 *.db-shm
+*.bak
 *.sqlite
 *.sqlite3
 .athar_pids

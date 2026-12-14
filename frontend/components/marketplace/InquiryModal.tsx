@@ -125,8 +125,12 @@ export function InquiryModal({
               </h3>
               {product && (
                 <p className="text-xs text-charcoal-muted">
-                  {localizedField(locale, product.title_en, product.title_ar)} · {product.price_aed}{" "}
-                  {isAr ? "درهم" : "AED"}
+                  {localizedField(locale, product.title_en, product.title_ar)} ·{" "}
+                  {product.price_aed !== null
+                    ? `${product.price_aed} ${isAr ? "درهم" : "AED"}`
+                    : isAr
+                      ? "السعر عند الطلب"
+                      : "Price on request"}
                 </p>
               )}
             </div>

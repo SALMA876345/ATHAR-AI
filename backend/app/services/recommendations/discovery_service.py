@@ -109,27 +109,42 @@ def relevance_constrained_exposure_rerank(
 
 # Cross-lingual handicraft concept bridge (maps Arabic & English craft concepts to shared canonical concepts)
 CONCEPT_LEXICON: Dict[str, List[str]] = {
-    "concept_khoos": ["khoos", "palm", "frond", "weaving", "woven", "leaf", "mat", "fan", "خوص", "سف", "نخيل", "سعف", "سرود", "مهفه"],
+    "concept_khoos": ["khoos", "khous", "safeefah", "palm", "frond", "weaving", "woven", "leaf", "mat", "fan", "sarrood", "خوص", "سف", "سفافه", "نخيل", "سعف", "سرود", "مهفه"],
     "concept_basket": ["basket", "baskets", "hamper", "storage", "bowl", "سله", "سلال", "جفير", "مخرفه", "زبيل"],
-    "concept_sadu": ["sadu", "textile", "fabric", "wool", "cushion", "pillow", "runner", "tapestry", "geometric", "سدو", "نسيج", "صوف", "مخده", "بساط", "تطريز"],
-    "concept_pottery": ["pottery", "clay", "ceramic", "jar", "vessel", "vase", "earthenware", "pitcher", "فخار", "طين", "جره", "اناء", "ابريق"],
-    "concept_gift": ["gift", "present", "box", "set", "corporate", "wedding", "eid", "هديه", "هدايا", "صندوق", "طقم", "عيد", "مناسبه"],
-    "concept_souvenir": ["souvenir", "keepsake", "miniature", "memory", "travel", "tourist", "keychain", "تذكار", "تذكارات", "ذكري", "سياحي", "ميداليه"],
-    "concept_dates": ["date", "dates", "tray", "platter", "serving", "hospitality", "majlis", "coffee", "تمر", "تمور", "رطب", "صينيه", "تقديم", "ضيافه", "مجلس", "قهوه"],
-    "concept_incense": ["bukhoor", "dokhoon", "incense", "oud", "burner", "mabkhara", "perfume", "fragrance", "بخور", "دخون", "عود", "مبخره", "عطر", "طيب"],
-    "concept_emirati": ["emirati", "heritage", "traditional", "authentic", "handmade", "artisan", "liwa", "desert", "oasis", "اماراتي", "تراث", "تراثي", "اصلي", "يدوي", "ليوا", "واحه", "الظفره"],
-    "concept_home": ["home", "decor", "table", "living", "wall", "kitchen", "منزل", "ديكور", "طاوله", "بيت", "زينه"],
+    "concept_sadu": ["sadu", "textile", "fabric", "wool", "cushion", "pillow", "runner", "tapestry", "geometric", "سدو", "نسيج", "صوف", "مخده", "بساط"],
+    "concept_talli": ["talli", "embroidery", "embroidered", "braid", "braided", "metallic", "تلي", "تطريز", "كاجوجه", "مطرز"],
+    "concept_pottery": ["pottery", "clay", "ceramic", "porcelain", "jar", "vessel", "vase", "earthenware", "pitcher", "فخار", "طين", "خزف", "جره", "اناء", "ابريق"],
+    "concept_gift": ["gift", "gifts", "present", "box", "set", "corporate", "wedding", "eid", "international", "هديه", "هدايا", "صندوق", "طقم", "عيد", "مناسبه"],
+    "concept_souvenir": ["souvenir", "souvenirs", "keepsake", "miniature", "memory", "travel", "tourist", "keychain", "landmark", "تذكار", "تذكارات", "ذكري", "سياحي", "ميداليه"],
+    "concept_dates": ["date", "dates", "khalas", "majdool", "medjool", "ajwa", "sagai", "rutab", "maknooz", "tray", "platter", "تمر", "تمور", "رطب", "خلاص", "مجدول", "عجوه", "مكنوز", "صينيه"],
+    "concept_coffee": ["coffee", "dallah", "finjan", "gahwa", "qahwa", "hospitality", "majlis", "قهوه", "دله", "فنجان", "فناجين", "ضيافه", "مجلس"],
+    "concept_incense": ["bukhoor", "bakhoor", "dokhoon", "dakhoon", "incense", "oud", "perfume", "fragrance", "frankincense", "بخور", "دخون", "عود", "عطر", "طيب", "لبان"],
+    "concept_mabkhara": ["mabkhara", "burner", "censer", "مبخره", "مباخر"],
+    "concept_jewelry": ["jewelry", "jewellery", "bracelet", "necklace", "ring", "accessory", "accessories", "مجوهرات", "سوار", "قلاده", "حلي", "اكسسوارات"],
+    "concept_food": ["honey", "sidr", "ghaf", "tahina", "tahini", "paste", "snack", "food", "juice", "syrup", "sauce", "عسل", "سدر", "غاف", "طحينه", "معجون", "عصير", "غذائي", "ماكولات"],
+    "concept_contemporary": ["contemporary", "modern", "notebook", "sketchbook", "tote", "pouch", "leather", "design", "معاصر", "عصري", "دفتر", "حقيبه", "جلدي"],
+    "concept_emirati": ["emirati", "uae", "heritage", "traditional", "authentic", "handmade", "artisan", "desert", "oasis", "اماراتي", "اماراتيه", "تراث", "تراثي", "تراثيه", "اصلي", "يدوي", "واحه"],
+    "concept_liwa": ["liwa", "mezaira", "mirfa", "dhafra", "ليوا", "مزيرعه", "المرفا", "الظفره"],
+    "concept_home": ["home", "decor", "table", "living", "wall", "kitchen", "household", "serving", "منزل", "منزلي", "ديكور", "طاوله", "بيت", "مله"],
 }
 
 CATEGORY_CONCEPT_MAP: Dict[str, List[str]] = {
-    "palm_frond_weaving": ["concept_khoos", "concept_home"],
-    "traditional_baskets": ["concept_basket", "concept_khoos"],
     "sadu_textiles": ["concept_sadu", "concept_home"],
+    "palm_frond_weaving": ["concept_khoos", "concept_home"],
+    "talli_embroidery": ["concept_talli", "concept_contemporary"],
     "pottery": ["concept_pottery", "concept_home"],
-    "handmade_gifts": ["concept_gift", "concept_emirati"],
-    "cultural_souvenirs": ["concept_souvenir", "concept_emirati"],
-    "date_craft_packaging": ["concept_dates", "concept_khoos"],
+    "liwa_dates": ["concept_dates", "concept_liwa"],
+    "arabic_coffee_accessories": ["concept_coffee", "concept_home"],
     "incense_and_perfumery": ["concept_incense", "concept_gift"],
+    "mabkhara_burners": ["concept_mabkhara", "concept_incense"],
+    "traditional_baskets": ["concept_basket", "concept_khoos"],
+    "heritage_jewelry": ["concept_jewelry", "concept_gift"],
+    "handmade_gifts": ["concept_gift", "concept_emirati"],
+    "household_crafts": ["concept_home", "concept_khoos"],
+    "cultural_souvenirs": ["concept_souvenir", "concept_emirati"],
+    "traditional_foods": ["concept_food", "concept_dates"],
+    "contemporary_emirati_crafts": ["concept_contemporary", "concept_talli"],
+    "date_craft_packaging": ["concept_dates", "concept_khoos"],
 }
 
 VAGUE_QUERIES = {
@@ -286,7 +301,9 @@ def _build_product_document(p: Product) -> str:
     return _expand_bilingual_document(raw)
 
 
-def _compute_budget_score(price: float, min_budget: Optional[float], max_budget: Optional[float]) -> float:
+def _compute_budget_score(price: Optional[float], min_budget: Optional[float], max_budget: Optional[float]) -> float:
+    if price is None:
+        return 0.55 if (min_budget is None and max_budget is None) else 0.0
     if max_budget is not None and min_budget is not None:
         mid = (min_budget + max_budget) / 2.0
         half = max((max_budget - min_budget) / 2.0, 1.0)
@@ -334,56 +351,72 @@ def _build_explanation(
     cat_en = CATEGORY_LABELS.get(product.category, {}).get("en", product.category)
     cat_ar = CATEGORY_LABELS.get(product.category, {}).get("ar", product.category)
 
-    village = product.artisan.village if product.artisan and product.artisan.village else "Liwa Oasis"
+    village = (product.artisan.region or product.artisan.village) if product.artisan else "UAE"
+    seller_en = product.artisan.business_name_en if product.artisan else "UAE Seller"
+    seller_ar = product.artisan.business_name_ar if product.artisan else "متجر إماراتي"
     mat_en = (product.materials_en or "").strip().rstrip(".")
     mat_ar = (product.materials_ar or "").strip().rstrip(".")
+    is_public_verified = getattr(product, "listing_type", "demo") == "source_verified_public"
+    price_en = f"AED {product.price_aed:.0f}" if product.price_aed is not None else "Price on request"
+    price_ar = f"{product.price_aed:.0f} درهم" if product.price_aed is not None else "السعر عند الطلب"
 
     if cat_score >= 0.8:
         signals.append("category_match")
     if sem_score >= 0.25:
         signals.append("semantic_relevance")
+    if is_public_verified:
+        signals.append("source_verified_public")
 
     max_b = constraints.get("max_budget_aed")
     min_b = constraints.get("min_budget_aed")
     concepts = set(constraints.get("concepts") or [])
 
-    # Opening grounded in real origin & material
-    if mat_en and len(mat_en) <= 58:
-        lead_en = f"Handcrafted in {village} using {mat_en.lower()}"
+    # Opening grounded strictly in verified product metadata (never fabricating handmade/authenticity claims!)
+    if is_public_verified:
+        if mat_en and len(mat_en) <= 60:
+            lead_en = f"Source-verified {cat_en.lower()} from {seller_en} ({village}) featuring {mat_en.lower()}"
+        else:
+            lead_en = f"Source-verified {cat_en.lower()} documented from {seller_en} ({village})"
+        if mat_ar and len(mat_ar) <= 60:
+            lead_ar = f"منتج {cat_ar} موثق المصدر من {seller_ar} ({village}) يتضمن {mat_ar}"
+        else:
+            lead_ar = f"منتج {cat_ar} موثق المصدر من {seller_ar} ({village})"
     else:
-        lead_en = f"Authentic {cat_en.lower()} crafted in {village}"
-
-    if mat_ar and len(mat_ar) <= 58:
-        lead_ar = f"صُنعت يدوياً في {village} من {mat_ar}"
-    else:
-        lead_ar = f"قطعة {cat_ar} أصيلة من ورش {village}"
+        if mat_en and len(mat_en) <= 58:
+            lead_en = f"Listed by {seller_en} ({village}) using {mat_en.lower()}"
+        else:
+            lead_en = f"{cat_en} listed by {seller_en} in {village}"
+        if mat_ar and len(mat_ar) <= 58:
+            lead_ar = f"من {seller_ar} ({village}) باستخدام {mat_ar}"
+        else:
+            lead_ar = f"قطعة {cat_ar} من {seller_ar} في {village}"
 
     # Tailored intent & budget phrasing
-    if max_b is not None and min_b is not None:
+    if product.price_aed is not None and max_b is not None and min_b is not None:
         signals.append("within_budget")
-        fit_en = f"priced at AED {product.price_aed:.0f} right inside your AED {min_b:.0f}–{max_b:.0f} range"
-        fit_ar = f"بسعر {product.price_aed:.0f} درهم ضمن ميزانيتك ({min_b:.0f}–{max_b:.0f} درهم)"
-    elif max_b is not None:
+        fit_en = f"priced at {price_en} right inside your AED {min_b:.0f}–{max_b:.0f} range"
+        fit_ar = f"بسعر {price_ar} ضمن ميزانيتك ({min_b:.0f}–{max_b:.0f} درهم)"
+    elif product.price_aed is not None and max_b is not None:
         signals.append("within_budget")
         if "concept_gift" in concepts:
-            fit_en = f"an authentic Emirati gift at AED {product.price_aed:.0f}, comfortably under your AED {max_b:.0f} budget"
-            fit_ar = f"هدية إماراتية أصيلة بسعر {product.price_aed:.0f} درهم ضمن ميزانيتك ({max_b:.0f} درهم)"
+            fit_en = f"an Emirati cultural gift option at {price_en}, comfortably under your AED {max_b:.0f} budget"
+            fit_ar = f"خيار هدية ثقافية إماراتية بسعر {price_ar} ضمن ميزانيتك ({max_b:.0f} درهم)"
         else:
-            fit_en = f"offered at AED {product.price_aed:.0f}, neatly within your AED {max_b:.0f} budget"
-            fit_ar = f"بسعر {product.price_aed:.0f} درهم، متوافق تماماً مع حد ميزانيتك ({max_b:.0f} درهم)"
-    elif min_b is not None:
+            fit_en = f"offered at {price_en}, neatly within your AED {max_b:.0f} budget"
+            fit_ar = f"بسعر {price_ar}، متوافق تماماً مع حد ميزانيتك ({max_b:.0f} درهم)"
+    elif product.price_aed is not None and min_b is not None:
         signals.append("within_budget")
-        fit_en = f"priced at AED {product.price_aed:.0f} to match your preferred tier"
-        fit_ar = f"بسعر {product.price_aed:.0f} درهم بما يتناسب مع النطاق المختار"
+        fit_en = f"priced at {price_en} to match your preferred tier"
+        fit_ar = f"بسعر {price_ar} بما يتناسب مع النطاق المختار"
     elif "concept_gift" in concepts:
-        fit_en = f"an inspired cultural gift piece at AED {product.price_aed:.0f}"
-        fit_ar = f"خيار تراثي أنيق للإهداء بسعر {product.price_aed:.0f} درهم"
-    elif "concept_dates" in concepts:
-        fit_en = f"tailored for Emirati majlis hospitality at AED {product.price_aed:.0f}"
-        fit_ar = f"مثالية لضيافة المجلس الإماراتي بسعر {product.price_aed:.0f} درهم"
+        fit_en = f"a culturally grounded gift selection ({price_en})"
+        fit_ar = f"خيار تراثي مميز للإهداء ({price_ar})"
+    elif "concept_dates" in concepts or "concept_coffee" in concepts:
+        fit_en = f"tailored for Emirati majlis hospitality ({price_en})"
+        fit_ar = f"مثالية لضيافة المجلس الإماراتي ({price_ar})"
     else:
-        fit_en = f"a close craft match to your search at AED {product.price_aed:.0f}"
-        fit_ar = f"تنسجم بدقة مع طلبك بسعر {product.price_aed:.0f} درهم"
+        fit_en = f"a strong match to your request ({price_en})"
+        fit_ar = f"تنسجم بدقة مع طلبك ({price_ar})"
 
     if not signals:
         signals.append("heritage_catalog")
@@ -435,29 +468,34 @@ def recommend_products(
     )
 
     # Fetch published products from database (ZERO hallucination guarantee)
-    products = (
-        db.execute(
-            select(Product)
-            .options(joinedload(Product.artisan))
-            .where(Product.is_published == True)  # noqa: E712
-        )
-        .scalars()
-        .unique()
-        .all()
+    stmt = (
+        select(Product)
+        .options(joinedload(Product.artisan))
+        .where(Product.is_published == True)  # noqa: E712
     )
+    if req.catalog_mode == "verified_only":
+        stmt = stmt.where(Product.listing_type.in_(["source_verified_public", "participating_artisan"]))
+    elif req.catalog_mode == "demo":
+        stmt = stmt.where(Product.listing_type == "demo")
+
+    products = db.execute(stmt).scalars().unique().all()
 
     # Step 1: HARD CONSTRAINTS applied strictly BEFORE ranking
     candidates: List[Product] = []
     min_b = constraints["min_budget_aed"]
     max_b = constraints["max_budget_aed"]
     explicit_cat = constraints["explicit_category"]
+    has_budget_constraint = (min_b is not None) or (max_b is not None)
 
     for p in products:
         if not req.include_out_of_stock and p.availability_status == "out_of_stock":
             continue
-        if max_b is not None and p.price_aed > max_b:
+        # STRICT BUDGET RULE: Exclude products with unknown price_aed when budget constraint is active unless explicitly allowed
+        if has_budget_constraint and p.price_aed is None and not req.include_unpriced:
             continue
-        if min_b is not None and p.price_aed < min_b:
+        if max_b is not None and p.price_aed is not None and p.price_aed > max_b:
+            continue
+        if min_b is not None and p.price_aed is not None and p.price_aed < min_b:
             continue
         if explicit_cat and p.category != explicit_cat:
             continue
@@ -545,11 +583,22 @@ def recommend_products(
             p_views = view_counts.get(p.id, 0)
             exp_score = round(1.0 / (1.0 + math.log1p(p_views / avg_views)), 4)
 
+            # Regional origin alignment when visitor explicitly asks for Liwa / Al Dhafra products
+            liwa_boost = 0.0
+            if "concept_liwa" in constraints["concepts"] and p.artisan:
+                reg_hay = f"{p.artisan.region} {p.artisan.village} {p.artisan.location_en}".lower()
+                if "liwa" in reg_hay or "dhafra" in reg_hay or "mezaira" in reg_hay:
+                    liwa_boost = 0.08
+
             final_score = round(
-                active_weights["semantic_relevance"] * sem_norm
-                + active_weights["category_match"] * cat_score
-                + active_weights["budget_compatibility"] * bud_score
-                + active_weights["exposure_balance"] * exp_score,
+                min(
+                    1.0,
+                    active_weights["semantic_relevance"] * sem_norm
+                    + active_weights["category_match"] * cat_score
+                    + active_weights["budget_compatibility"] * bud_score
+                    + active_weights["exposure_balance"] * exp_score
+                    + liwa_boost,
+                ),
                 4,
             )
 
@@ -574,7 +623,7 @@ def recommend_products(
             )
 
         # If a specific non-matching nonsense query has near-zero semantic & category relevance and explicit non-empty tokens
-        scored_items.sort(key=lambda pair: (-pair[0], pair[1].product.price_aed))
+        scored_items.sort(key=lambda pair: (-pair[0], pair[1].product.price_aed if pair[1].product.price_aed is not None else 999999.0))
 
         # Check no-match lexical/concept sanity when user asks for clearly unrelated non-craft items (e.g. "gaming laptop", "car engine")
         if scored_items and not constraints["concepts"] and max_sem < 0.08 and len(words) >= 2 and norm_q not in VAGUE_QUERIES:

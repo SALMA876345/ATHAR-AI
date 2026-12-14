@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Heart, MapPin, Sparkles } from "lucide-react";
+import { ChevronDown, ExternalLink, Heart, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { apiFetch, Product, resolveMediaUrl } from "@/lib/api";
 import { categoryLabel, getDictionary, Locale, localizedField } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth-context";
@@ -31,7 +31,8 @@ const SIGNAL_LABELS: Record<string, { en: string; ar: string }> = {
   semantic_relevance: { en: "Search Relevance", ar: "صلة البحث" },
   within_budget: { en: "Within Budget", ar: "ضمن الميزانية" },
   fair_exposure_boost: { en: "Fair Exposure", ar: "عدالة الظهور" },
-  heritage_catalog: { en: "Liwa Catalog", ar: "سجل ليوا" },
+  heritage_catalog: { en: "UAE Catalog", ar: "السجل الإماراتي" },
+  source_verified_public: { en: "Source-Verified", ar: "موثق المصدر" },
 };
 
 export function ProductCard({
@@ -77,12 +78,23 @@ export function ProductCard({
     }
   };
 
+  const isSourceVerified = product.listing_type === "source_verified_public";
+  const isParticipating = product.listing_type === "participating_artisan";
+  const canInquireDirectly = !isSourceVerified || Boolean(product.artisan?.is_participating_seller);
+
+  const formattedPrice =
+    product.price_aed !== null && product.price_aed !== undefined
+      ? `${Number.isInteger(product.price_aed) ? product.price_aed.toFixed(0) : product.price_aed.toFixed(2)} ${dict.common.aed}`
+      : dict.common.priceOnRequest;
+
   const availabilityBadge =
     product.availability_status === "available"
       ? { label: dict.common.available, dot: "bg-palm", text: "text-palm" }
       : product.availability_status === "made_to_order"
         ? { label: dict.common.madeToOrder, dot: "bg-gold", text: "text-charcoal" }
-        : { label: dict.common.outOfStock, dot: "bg-terracotta", text: "text-terracotta-dark" };
+        : product.availability_status === "check_with_seller"
+          ? { label: dict.common.checkWithSeller, dot: "bg-gold", text: "text-charcoal-muted" }
+          : { label: dict.common.outOfStock, dot: "bg-terracotta", text: "text-terracotta-dark" };
 
   return (
     <article className="heritage-card group flex h-full flex-col overflow-hidden">
@@ -100,12 +112,26 @@ export function ProductCard({
           <span className="truncate rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-palm shadow-sm backdrop-blur-sm">
             {categoryLabel(locale, product.category)}
           </span>
-          {product.is_demo && (
+          {isSourceVerified ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-palm/90 px-2 py-0.5 text-[10px] font-semibold text-ivory backdrop-blur-sm">
+              <ShieldCheck className="h-3 w-3 text-gold" />
+              {dict.common.sourceVerifiedLabel}
+            </span>
+          ) : isParticipating ? (
+            <span className="rounded-full bg-gold/95 px-2 py-0.5 text-[10px] font-semibold text-charcoal backdrop-blur-sm">
+              {dict.common.participatingLabel}
+            </span>
+          ) : (
             <span className="rounded-full bg-charcoal/75 px-2 py-0.5 text-[10px] font-medium text-ivory backdrop-blur-sm">
               {dict.common.demoLabel}
             </span>
           )}
         </div>
+        {product.image_is_representative && (
+          <span className="pointer-events-none absolute bottom-2 rounded-md bg-charcoal/65 px-2 py-0.5 text-[10px] font-medium text-ivory/95 backdrop-blur-sm ltr:left-2.5 rtl:right-2.5">
+            {dict.common.representativePhoto}
+          </span>
+        )}
         <button
           type="button"
           onClick={handleSave}
@@ -130,8 +156,14 @@ export function ProductCard({
           >
             {title}
           </Link>
-          <span className="shrink-0 rounded-lg border border-palm/15 bg-palm/5 px-2.5 py-1 text-sm font-bold text-palm">
-            {product.price_aed.toFixed(0)} {dict.common.aed}
+          <span
+            className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-bold ${
+              product.price_aed !== null
+                ? "border-palm/15 bg-palm/5 text-palm"
+                : "border-gold/40 bg-ivory text-charcoal-muted"
+            }`}
+          >
+            {formattedPrice}
           </span>
         </div>
 
@@ -249,14 +281,26 @@ export function ProductCard({
             >
               {dict.common.viewDetails}
             </Link>
-            {onInquiryClick && (
-              <button
-                type="button"
-                onClick={() => onInquiryClick(product)}
+            {!canInquireDirectly && product.source_url ? (
+              <a
+                href={product.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-primary !min-h-[34px] !px-3 !py-1.5 !text-xs"
               >
-                {dict.common.inquire}
-              </button>
+                <span>{dict.common.viewOriginalSeller}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ) : (
+              onInquiryClick && (
+                <button
+                  type="button"
+                  onClick={() => onInquiryClick(product)}
+                  className="btn-primary !min-h-[34px] !px-3 !py-1.5 !text-xs"
+                >
+                  {dict.common.inquire}
+                </button>
+              )
             )}
           </div>
         </div>

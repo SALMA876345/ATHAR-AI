@@ -17,17 +17,18 @@ import { ProductCard } from "@/components/marketplace/ProductCard";
 import { InquiryModal } from "@/components/marketplace/InquiryModal";
 
 const SAMPLE_QUERIES_EN = [
-  "I want an authentic handmade gift under AED 150 that represents Emirati culture",
-  "Handwoven Sadu cushion or table runner under 200 AED",
-  "Traditional palm-frond basket for serving Liwa dates under 130 AED",
-  "Affordable Emirati cultural souvenir under 70 AED",
+  "Find me a traditional Emirati gift under AED 150",
+  "Show me handmade Al Sadu products",
+  "I want a meaningful gift from Liwa",
+  "Find palm-frond baskets under AED 100",
+  "Recommend traditional Emirati products for an international visitor",
 ];
 
 const SAMPLE_QUERIES_AR = [
-  "أريد هدية إماراتية يدوية أصيلة أقل من 150 درهم",
-  "أبحث عن سلة خوص تراثية أقل من 130 درهم",
-  "مبخرة فخارية للبخور بحد أقصى 120 درهم",
-  "مفرش طاولة سدو أو وسادة مجلس منسوجة يدوياً",
+  "أبغي هدية إماراتية تراثية بميزانية ٢٠٠ درهم",
+  "أبغي منتجات من ليوا",
+  "دخون وبخور إماراتي أقل من 100 درهم",
+  "عسل سدر أو غاف إماراتي طبيعي أقل من 150 درهم",
 ];
 
 export default function DiscoverPage({ params }: { params: { locale: string } }) {
@@ -36,6 +37,7 @@ export default function DiscoverPage({ params }: { params: { locale: string } })
 
   const [query, setQuery] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
+  const [catalogMode, setCatalogMode] = useState<"all" | "verified_only" | "demo">("all");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DiscoveryResponse | null>(null);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
@@ -55,6 +57,7 @@ export default function DiscoverPage({ params }: { params: { locale: string } })
           query: q,
           locale,
           max_budget_aed: maxBudget && Number(maxBudget) > 0 ? Number(maxBudget) : null,
+          catalog_mode: catalogMode,
           top_k: 6,
           session_id: getSessionId(),
         }),
@@ -125,6 +128,30 @@ export default function DiscoverPage({ params }: { params: { locale: string } })
               </button>
             </div>
           </form>
+
+          {/* Catalog Tier Toggle */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {(
+              [
+                { key: "all", en: "All Catalog (Verified + Demo)", ar: "الكل (الموثق + التجريبي)" },
+                { key: "verified_only", en: "Source-Verified UAE Only", ar: "المنتجات الإماراتية الموثقة فقط" },
+                { key: "demo", en: "Demo Workshops Only", ar: "الوضع التجريبي فقط" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setCatalogMode(opt.key)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
+                  catalogMode === opt.key
+                    ? "bg-palm text-ivory"
+                    : "border border-sand bg-ivory text-charcoal hover:border-palm/50"
+                }`}
+              >
+                {isAr ? opt.ar : opt.en}
+              </button>
+            ))}
+          </div>
 
           {/* Clean Suggestion Chips */}
           <div className="mt-4 flex flex-wrap gap-2">

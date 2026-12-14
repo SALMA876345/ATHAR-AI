@@ -2,22 +2,32 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Filter, Search, Sparkles } from "lucide-react";
-import { apiFetch, Product } from "@/lib/api";
+import { Filter, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { apiFetch, CatalogSummary, Product } from "@/lib/api";
 import { categoryLabel, getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { InquiryModal } from "@/components/marketplace/InquiryModal";
 
 const CATEGORIES = [
-  "palm_frond_weaving",
-  "traditional_baskets",
-  "sadu_textiles",
-  "pottery",
+  "liwa_dates",
   "handmade_gifts",
-  "cultural_souvenirs",
-  "date_craft_packaging",
+  "sadu_textiles",
+  "palm_frond_weaving",
+  "talli_embroidery",
+  "traditional_baskets",
+  "pottery",
+  "arabic_coffee_accessories",
   "incense_and_perfumery",
+  "mabkhara_burners",
+  "heritage_jewelry",
+  "household_crafts",
+  "cultural_souvenirs",
+  "traditional_foods",
+  "contemporary_emirati_crafts",
+  "date_craft_packaging",
 ];
+
+type CatalogMode = "verified_only" | "all" | "demo";
 
 export default function MarketplacePage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
@@ -25,21 +35,30 @@ export default function MarketplacePage({ params }: { params: { locale: string }
   const isAr = locale === "ar";
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [summary, setSummary] = useState<CatalogSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [catalogMode, setCatalogMode] = useState<CatalogMode>("verified_only");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [region, setRegion] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState("featured");
   const [inquiryProduct, setInquiryProduct] = useState<Product | null>(null);
+
+  useEffect(() => {
+    apiFetch<CatalogSummary>("/catalog/summary").then(setSummary).catch(() => {});
+  }, []);
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const qs = new URLSearchParams();
+      qs.set("catalog_mode", catalogMode);
       if (search.trim()) qs.set("search", search.trim());
       if (category) qs.set("category", category);
+      if (region) qs.set("region", region);
       if (maxPrice && Number(maxPrice) > 0) qs.set("max_price", maxPrice);
       qs.set("sort", sort);
       const data = await apiFetch<Product[]>(`/products?${qs.toString()}`);
@@ -49,7 +68,7 @@ export default function MarketplacePage({ params }: { params: { locale: string }
     } finally {
       setLoading(false);
     }
-  }, [search, category, maxPrice, sort]);
+  }, [catalogMode, search, category, region, maxPrice, sort]);
 
   useEffect(() => {
     loadProducts();
@@ -60,15 +79,15 @@ export default function MarketplacePage({ params }: { params: { locale: string }
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-terracotta">
-            {isAr ? "السوق التراثي" : "LIWA HERITAGE MARKETPLACE"}
+            {isAr ? "السوق الثقافي الإماراتي الموثق" : "EMIRATI CULTURAL COMMERCE MARKETPLACE"}
           </span>
           <h1 className="mt-1 font-serif text-3xl font-bold text-charcoal sm:text-4xl">
-            {isAr ? "اكتشف الحرف اليدوية الأصيلة" : "Browse Local Emirati Handicrafts"}
+            {isAr ? "استكشف المنتجات التراثية الإماراتية" : "Explore Verified Emirati Crafts & Heritage Goods"}
           </h1>
-          <p className="mt-1 text-sm text-charcoal-muted">
+          <p className="mt-1.5 max-w-2xl text-sm text-charcoal-muted">
             {isAr
-              ? "تصفح المنتجات حسب الفئة أو الميزانية، أو انتقل للمساعد الذكي للبحث بلغة طبيعية."
-              : "Filter by craft tradition or AED budget, or ask our AI Discovery Assistant in natural Arabic or English."}
+              ? "كتالوج موثّق المصدر من شركات ومؤسسات تراثية إماراتية حقيقية في ليوا والظفرة وأبوظبي، مفصول بوضوح عن الوضع التجريبي."
+              : "Source-verified listings from real UAE heritage businesses and cultural institutions across Liwa, Al Dhafra, and Abu Dhabi — strictly separated from labeled demo workshops."}
           </p>
         </div>
         <Link href={`/${locale}/discover`} className="btn-primary">
@@ -77,42 +96,100 @@ export default function MarketplacePage({ params }: { params: { locale: string }
         </Link>
       </div>
 
+      {/* Catalog Tier Mode Switcher */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-white px-4 py-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              {
+                key: "verified_only",
+                en: `Source-Verified UAE Catalog (${summary?.verified_products ?? 71})`,
+                ar: `الكتالوج الإماراتي الموثق (${summary?.verified_products ?? 71})`,
+              },
+              {
+                key: "all",
+                en: `All Listings (${summary?.total_published_products ?? 103})`,
+                ar: `جميع القوائم (${summary?.total_published_products ?? 103})`,
+              },
+              {
+                key: "demo",
+                en: `Demo Workshops (${summary?.demo_products ?? 32})`,
+                ar: `الوضع التجريبي (${summary?.demo_products ?? 32})`,
+              },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setCatalogMode(tab.key)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                catalogMode === tab.key
+                  ? "bg-palm text-ivory shadow-sm"
+                  : "border border-sand bg-ivory text-charcoal hover:border-palm/50 hover:text-palm"
+              }`}
+            >
+              {isAr ? tab.ar : tab.en}
+            </button>
+          ))}
+        </div>
+        <div className="inline-flex items-center gap-1.5 text-[11px] text-charcoal-muted">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-palm" />
+          <span>
+            {isAr
+              ? "المنتجات الموثقة ترتبط مباشرة بالمتجر الأصلي دون ادعاء شراكة."
+              : "Source-verified listings link to original sellers (not ATHAR partners)."}
+          </span>
+        </div>
+      </div>
+
       {/* Filters Bar */}
-      <div className="mt-6 rounded-2xl border border-sand/80 bg-white p-4 shadow-card">
+      <div className="mt-4 rounded-2xl border border-sand/80 bg-white p-4 shadow-card">
         <div className="grid gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-5">
+          <div className="relative md:col-span-4">
             <Search className="pointer-events-none absolute top-3 h-4 w-4 text-charcoal-muted ltr:left-3.5 rtl:right-3.5" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={isAr ? "ابحث بالعربية أو الإنجليزية (خوص، سدو، فخار...)" : "Search Arabic or English (khoos, sadu, pottery, gift...)"}
+              placeholder={isAr ? "ابحث بالعربية أو الإنجليزية (ليوا، سدو، دخون، عسل...)" : "Search Arabic or English (Liwa, Sadu, dates, dokhoon...)"}
               className="input-field ltr:pl-10 rtl:pr-10"
             />
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
+            <select value={region} onChange={(e) => setRegion(e.target.value)} className="input-field">
+              <option value="">{isAr ? "جميع المناطق" : "All UAE Regions"}</option>
+              <option value="liwa">{isAr ? "ليوا والظفرة" : "Liwa & Al Dhafra"}</option>
+              <option value="abu dhabi">{isAr ? "أبوظبي" : "Abu Dhabi"}</option>
+              <option value="sharjah">{isAr ? "الشارقة" : "Sharjah"}</option>
+              <option value="dubai">{isAr ? "دبي وحتا" : "Dubai & Hatta"}</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
             <input
               type="number"
               min={10}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder={isAr ? "الحد الأقصى للسعر (درهم)" : "Max Budget (AED)"}
+              placeholder={isAr ? "حد السعر (درهم)" : "Max Budget (AED)"}
               className="input-field"
             />
           </div>
           <div className="md:col-span-2">
             <select value={sort} onChange={(e) => setSort(e.target.value)} className="input-field">
-              <option value="newest">{isAr ? "الأحدث" : "Newest"}</option>
+              <option value="featured">{isAr ? "المميزة أولاً" : "Featured"}</option>
               <option value="price_asc">{isAr ? "السعر: من الأقل" : "Price: Low to High"}</option>
               <option value="price_desc">{isAr ? "السعر: من الأعلى" : "Price: High to Low"}</option>
+              <option value="newest">{isAr ? "الأحدث" : "Newest"}</option>
             </select>
           </div>
           <div className="md:col-span-2">
             <button
+              type="button"
               onClick={() => {
                 setSearch("");
                 setCategory("");
+                setRegion("");
                 setMaxPrice("");
-                setSort("newest");
+                setSort("featured");
               }}
               className="btn-secondary w-full"
             >
@@ -124,8 +201,9 @@ export default function MarketplacePage({ params }: { params: { locale: string }
 
         <div className="mt-3.5 flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={() => setCategory("")}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
               category === ""
                 ? "bg-palm text-ivory shadow-sm"
                 : "border border-sand bg-white text-charcoal hover:border-palm/50 hover:text-palm"
@@ -136,8 +214,9 @@ export default function MarketplacePage({ params }: { params: { locale: string }
           {CATEGORIES.map((c) => (
             <button
               key={c}
+              type="button"
               onClick={() => setCategory(c)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                 category === c
                   ? "bg-palm text-ivory shadow-sm"
                   : "border border-sand bg-white text-charcoal hover:border-palm/50 hover:text-palm"
@@ -169,14 +248,14 @@ export default function MarketplacePage({ params }: { params: { locale: string }
           </p>
           <p className="mt-2 text-sm text-charcoal-muted">
             {isAr
-              ? "جرّب توسيع الميزانية أو تغيير الفئة الحرفية."
-              : "Try widening your AED budget or clearing filters."}
+              ? "جرّب توسيع الميزانية أو التبديل إلى «جميع القوائم» أو تغيير الفئة الحرفية."
+              : "Try widening your AED budget, switching to 'All Listings', or clearing category filters."}
           </p>
         </div>
       ) : (
         <>
           <p className="mt-6 text-xs font-medium text-charcoal-muted">
-            {isAr ? `عرض ${products.length} منتج حرفي` : `Showing ${products.length} handcrafted listings`}
+            {isAr ? `عرض ${products.length} منتجاً` : `Showing ${products.length} listings`}
           </p>
           <div className="mt-5 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((prod) => (

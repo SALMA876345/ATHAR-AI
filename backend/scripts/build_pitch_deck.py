@@ -453,9 +453,9 @@ def main():
         add_text(s5, sx + 0.1, 1.42, 1.7, 0.32, st_t, font_size=12.5, bold=True, color=GOLD if i % 2 == 0 else IVORY)
         add_text(s5, sx + 0.1, 1.78, 1.7, 0.8, st_d, font_size=10, color=IVORY)
 
-    add_framed_image(s5, SHOTS_DIR / "08-artisan-onboarding-desktop.png", 0.65, 2.95, 3.8, 3.45, "Step 1: Artisan Onboarding Studio")
-    add_framed_image(s5, SHOTS_DIR / "06-passport-stamps-desktop.png", 4.75, 2.95, 3.8, 3.45, "Step 3: Digital Heritage Passport & QR")
-    add_framed_image(s5, SHOTS_DIR / "07-memory-agent-desktop.png", 8.85, 2.95, 3.8, 3.45, "Step 4–5: ATHAR Memory Post-Festival")
+    add_framed_image(s5, SHOTS_DIR / "marketplace_en_real_catalog.png", 0.65, 2.95, 3.8, 3.45, "Verified UAE Catalog (71 Source-Backed Products)")
+    add_framed_image(s5, SHOTS_DIR / "product_verified_priced_en_real_catalog.png", 4.75, 2.95, 3.8, 3.45, "Provenance, Price & View Original Seller")
+    add_framed_image(s5, SHOTS_DIR / "discover_ar_real_catalog.png", 8.85, 2.95, 3.8, 3.45, "Arabic Gulf Discovery (٢٠٠ AED Strict Cap)")
 
     # =========================================================================
     # SLIDE 6: AI architecture and agent capabilities
@@ -588,10 +588,10 @@ def main():
         "Single-Pass Frozen 30-Query Truly Unseen Benchmark (ZERO parameter tuning after creation) · data/evaluation/frozen_unseen_30q_results.json",
     )
 
-    add_kpi_card(s8, 0.65, 5.60, 2.85, 1.25, "0.0% / 0.0%", "Budget Viol. / Halluc.", "vs 43.6% Keyword viol.", PALM)
-    add_kpi_card(s8, 3.70, 5.60, 2.85, 1.25, "-14.9%", "Pos-Weighted Gini", "0.1936 → 0.1647 (unseen)", PALM)
-    add_kpi_card(s8, 6.75, 5.60, 2.85, 1.25, "100%", "Injection Defense", "12/12 held-out + 4/4 unseen", TERRACOTTA)
-    add_kpi_card(s8, 9.80, 5.60, 2.85, 1.25, "13/13 & 6/6", "Pytest & Chrome E2E", "Honest tradeoffs: -0.005 nDCG, 67% no-match", GOLD)
+    add_kpi_card(s8, 0.65, 5.60, 2.85, 1.25, "71 / 12", "Verified UAE Catalog", "36 Liwa/Al Dhafra · 15 cats", PALM)
+    add_kpi_card(s8, 3.70, 5.60, 2.85, 1.25, "0.980 / 100%", "Real nDCG@5 & Budget", "0% viol. · 0 unpriced leaks", PALM)
+    add_kpi_card(s8, 6.75, 5.60, 2.85, 1.25, "100% / 0%", "Traceable / Halluc.", "100% source_url + 0% fake", TERRACOTTA)
+    add_kpi_card(s8, 9.80, 5.60, 2.85, 1.25, "15/15 & 23/23", "Pytest & Chrome QA", "Real Gini 0.5275 (catalog skew)", GOLD)
 
     # =========================================================================
     # SLIDE 9: Genuine participant feedback and economic impact framework

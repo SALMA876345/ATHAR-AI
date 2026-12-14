@@ -61,6 +61,11 @@ class Artisan(Base):
     cover_url: Mapped[str] = mapped_column(String(500), default="/images/liwa-oasis-hero.png", nullable=False)
     years_active: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
     qr_code_token: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
+    listing_type: Mapped[str] = mapped_column(String(32), default="demo", nullable=False, index=True)
+    source_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    region: Mapped[str] = mapped_column(String(120), default="Liwa / Al Dhafra", nullable=False)
+    verified_at: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    is_participating_seller: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
@@ -86,11 +91,19 @@ class Product(Base):
     tags_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     materials_en: Mapped[str] = mapped_column(String(240), default="", nullable=False)
     materials_ar: Mapped[str] = mapped_column(String(240), default="", nullable=False)
-    price_aed: Mapped[float] = mapped_column(Float, index=True, nullable=False)
+    price_aed: Mapped[Optional[float]] = mapped_column(Float, index=True, nullable=True)
     availability_status: Mapped[str] = mapped_column(String(32), default="available", nullable=False, index=True)
     stock_quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     dimensions_note: Mapped[str] = mapped_column(String(160), default="", nullable=False)
     image_url: Mapped[str] = mapped_column(String(500), default="/images/crafts/palm-weaving.png", nullable=False)
+    listing_type: Mapped[str] = mapped_column(String(32), default="demo", nullable=False, index=True)
+    source_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    image_source_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    image_license: Mapped[str] = mapped_column(String(240), default="", nullable=False)
+    image_is_representative: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    verified_at: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(32), default="demo_synthetic", nullable=False)
+    external_product_code: Mapped[Optional[str]] = mapped_column(String(80), nullable=True, index=True)
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
     ai_generated_metadata_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     human_confirmed: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -289,4 +302,43 @@ class ParticipantFeedback(Base):
     main_difficulty: Mapped[str] = mapped_column(Text, default="", nullable=False)
     suggested_improvements: Mapped[str] = mapped_column(Text, default="", nullable=False)
     is_genuine_participant: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class SourceProvenance(Base):
+    """Audit-grade provenance table linking every source-verified business and product to its public source."""
+    __tablename__ = "source_provenance"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    entity_type: Mapped[str] = mapped_column(String(24), index=True, nullable=False)  # artisan | product
+    entity_id: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    external_code: Mapped[str] = mapped_column(String(120), index=True, nullable=False)
+    source_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    source_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    image_source_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    image_license: Mapped[str] = mapped_column(String(240), default="", nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(32), default="source_verified", nullable=False)
+    verified_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class CulturalStory(Base):
+    """Bilingual general Emirati craft stories strictly separated from product-specific claims."""
+    __tablename__ = "cultural_stories"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    slug: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
+    craft_key: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    title_en: Mapped[str] = mapped_column(String(200), nullable=False)
+    title_ar: Mapped[str] = mapped_column(String(200), nullable=False)
+    subtitle_en: Mapped[str] = mapped_column(String(240), default="", nullable=False)
+    subtitle_ar: Mapped[str] = mapped_column(String(240), default="", nullable=False)
+    story_en: Mapped[str] = mapped_column(Text, nullable=False)
+    story_ar: Mapped[str] = mapped_column(Text, nullable=False)
+    heritage_context_en: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    heritage_context_ar: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    source_name: Mapped[str] = mapped_column(String(220), default="", nullable=False)
+    source_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    image_url: Mapped[str] = mapped_column(String(500), default="/images/catalog/sadu-majlis.png", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

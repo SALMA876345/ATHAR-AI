@@ -249,6 +249,11 @@ def run_artisan_opportunity_agent(db: Session, artisan: Artisan, focus: str = "a
     within a strict 5-step cap and strict tool allowlist.
     """
     started = time.perf_counter()
+    if getattr(artisan, "listing_type", "demo") == "source_verified_public" and not getattr(artisan, "is_participating_seller", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The Artisan Opportunity Agent only operates on consenting participating artisans and labeled demo workshops, never on third-party source_verified_public catalogs.",
+        )
     runtime = _build_artisan_agent_runtime()
     norm_focus = (focus or "auto").strip().lower()
 

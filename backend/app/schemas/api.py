@@ -94,6 +94,11 @@ class ArtisanOut(BaseModel):
     qr_code_token: str
     short_code: Optional[str] = None
     product_count: int = 0
+    listing_type: str = "demo"
+    source_url: str = ""
+    region: str = "Liwa / Al Dhafra"
+    verified_at: str = ""
+    is_participating_seller: bool = False
     is_demo: bool
     created_at: datetime
 
@@ -101,14 +106,22 @@ class ArtisanOut(BaseModel):
 # --- Products ---
 
 ALLOWED_CATEGORIES = {
-    "palm_frond_weaving",
-    "traditional_baskets",
     "sadu_textiles",
+    "palm_frond_weaving",
+    "talli_embroidery",
     "pottery",
-    "handmade_gifts",
-    "cultural_souvenirs",
-    "date_craft_packaging",
+    "liwa_dates",
+    "arabic_coffee_accessories",
     "incense_and_perfumery",
+    "mabkhara_burners",
+    "traditional_baskets",
+    "heritage_jewelry",
+    "handmade_gifts",
+    "household_crafts",
+    "cultural_souvenirs",
+    "traditional_foods",
+    "contemporary_emirati_crafts",
+    "date_craft_packaging",
 }
 
 
@@ -124,7 +137,7 @@ class ProductCreateRequest(BaseModel):
     materials_en: str = Field("", max_length=240)
     materials_ar: str = Field("", max_length=240)
     price_aed: float = Field(..., gt=0, le=50000)
-    availability_status: Literal["available", "made_to_order", "out_of_stock"] = "available"
+    availability_status: Literal["available", "made_to_order", "out_of_stock", "check_with_seller"] = "available"
     stock_quantity: int = Field(1, ge=0, le=1000)
     dimensions_note: str = Field("", max_length=160)
     image_url: str = Field("/images/crafts/palm-weaving.png", max_length=500)
@@ -153,7 +166,7 @@ class ProductUpdateRequest(BaseModel):
     materials_en: Optional[str] = Field(None, max_length=240)
     materials_ar: Optional[str] = Field(None, max_length=240)
     price_aed: Optional[float] = Field(None, gt=0, le=50000)
-    availability_status: Optional[Literal["available", "made_to_order", "out_of_stock"]] = None
+    availability_status: Optional[Literal["available", "made_to_order", "out_of_stock", "check_with_seller"]] = None
     stock_quantity: Optional[int] = Field(None, ge=0, le=1000)
     dimensions_note: Optional[str] = Field(None, max_length=160)
     image_url: Optional[str] = Field(None, max_length=500)
@@ -171,6 +184,10 @@ class ProductArtisanBrief(BaseModel):
     village: str
     location_en: str
     location_ar: str
+    region: str = "Liwa / Al Dhafra"
+    listing_type: str = "demo"
+    source_url: str = ""
+    is_participating_seller: bool = False
     is_demo: bool
 
 
@@ -188,17 +205,44 @@ class ProductOut(BaseModel):
     tags: List[str]
     materials_en: str
     materials_ar: str
-    price_aed: float
+    price_aed: Optional[float] = None
     availability_status: str
     stock_quantity: int
     dimensions_note: str
     image_url: str
+    listing_type: str = "demo"
+    source_url: str = ""
+    image_source_url: str = ""
+    image_license: str = ""
+    image_is_representative: bool = False
+    verified_at: str = ""
+    verification_status: str = "demo_synthetic"
+    external_product_code: Optional[str] = None
     is_published: bool
     human_confirmed: bool
     ai_generated_metadata: Dict[str, Any]
     is_demo: bool
     created_at: datetime
     artisan: Optional[ProductArtisanBrief] = None
+
+
+class CulturalStoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    slug: str
+    craft_key: str
+    title_en: str
+    title_ar: str
+    subtitle_en: str
+    subtitle_ar: str
+    story_en: str
+    story_ar: str
+    heritage_context_en: str
+    heritage_context_ar: str
+    source_name: str
+    source_url: str
+    image_url: str
 
 
 # --- AI Onboarding ---
@@ -237,6 +281,8 @@ class DiscoveryRequest(BaseModel):
     min_budget_aed: Optional[float] = Field(None, ge=0, le=50000)
     category: Optional[str] = Field(None, max_length=80)
     include_out_of_stock: bool = False
+    include_unpriced: bool = False
+    catalog_mode: Literal["all", "verified_only", "demo"] = "all"
     top_k: int = Field(6, ge=1, le=20)
     session_id: Optional[str] = Field(None, max_length=80)
 

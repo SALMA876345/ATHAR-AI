@@ -139,20 +139,31 @@ def build_cultural_memory_experience(db: Session, user: User, focus: str = "auto
                 if not live_prods or aid in inquired_ids:
                     continue
                 featured = live_prods[0]
+                is_public = getattr(art, "listing_type", "demo") == "source_verified_public" and not getattr(art, "is_participating_seller", False)
+                price_en = f"AED {featured.price_aed:.0f}" if featured.price_aed is not None else "Price on request"
+                price_ar = f"{featured.price_aed:.0f} درهم" if featured.price_aed is not None else "السعر عند الطلب"
                 src_en = "your collected Heritage Passport stamp" if aid in stamped_ids else "your saved artisans list"
                 src_ar = "ختم جواز التراث المسجل لديك" if aid in stamped_ids else "قائمة الحرفيين المحفوظين لديك"
                 fups.append(
                     {
                         "id": f"mem-revisit-{art.id}",
-                        "action_type": "revisit_and_inquire",
+                        "action_type": "visit_original_seller" if is_public else "revisit_and_inquire",
                         "artisan": serialize_artisan(art).model_dump(mode="json"),
                         "product": serialize_product(featured).model_dump(mode="json"),
-                        "title_en": f"Reconnect with {art.business_name_en}",
-                        "title_ar": f"أعد التواصل مع {art.business_name_ar}",
-                        "recommendation_en": f"Revisit their digital storefront or inquire about '{featured.title_en}' (AED {featured.price_aed:.0f}, currently {featured.availability_status.replace('_', ' ')}).",
-                        "recommendation_ar": f"زر متجرهم الرقمي أو استفسر عن «{featured.title_ar}» ({featured.price_aed:.0f} درهم، متوفر حالياً).",
-                        "evidence_en": f"Grounded in {src_en}; no post-festival inquiry has been sent to this workshop yet.",
-                        "evidence_ar": f"مستند إلى {src_ar}؛ لم ترسل استفساراً لهذه الورشة بعد المهرجان بعد.",
+                        "title_en": f"View original seller: {art.business_name_en}" if is_public else f"Reconnect with {art.business_name_en}",
+                        "title_ar": f"زيارة المتجر الأصلي: {art.business_name_ar}" if is_public else f"أعد التواصل مع {art.business_name_ar}",
+                        "recommendation_en": (
+                            f"View '{featured.title_en}' ({price_en}) directly on {art.business_name_en}'s official website."
+                            if is_public
+                            else f"Revisit their digital storefront or inquire about '{featured.title_en}' ({price_en}, currently {featured.availability_status.replace('_', ' ')})."
+                        ),
+                        "recommendation_ar": (
+                            f"استعرض «{featured.title_ar}» ({price_ar}) مباشرة عبر الموقع الرسمي لـ {art.business_name_ar}."
+                            if is_public
+                            else f"زر متجرهم الرقمي أو استفسر عن «{featured.title_ar}» ({price_ar}، متوفر حالياً)."
+                        ),
+                        "evidence_en": f"Grounded in {src_en}; {'publicly verified external seller (no internal ATHAR inquiry).' if is_public else 'no post-festival inquiry has been sent to this workshop yet.'}",
+                        "evidence_ar": f"مستند إلى {src_ar}؛ {'متجر عام موثق المصدر (التواصل عبر الموقع الأصلي).' if is_public else 'لم ترسل استفساراً لهذه الورشة بعد المهرجان بعد.'}",
                     }
                 )
             for inq in state["inquiries"][:3]:
@@ -182,6 +193,8 @@ def build_cultural_memory_experience(db: Session, user: User, focus: str = "auto
                         continue
                     cat_en = CATEGORY_LABELS.get(prod.category, {}).get("en", prod.category)
                     cat_ar = CATEGORY_LABELS.get(prod.category, {}).get("ar", prod.category)
+                    p_en = f"AED {prod.price_aed:.0f}" if prod.price_aed is not None else "Price on request"
+                    p_ar = f"{prod.price_aed:.0f} درهم" if prod.price_aed is not None else "السعر عند الطلب"
                     fups.append(
                         {
                             "id": f"mem-discover-{prod.id}",
@@ -190,10 +203,10 @@ def build_cultural_memory_experience(db: Session, user: User, focus: str = "auto
                             "product": serialize_product(prod).model_dump(mode="json"),
                             "title_en": f"Related craft in {cat_en}: {prod.title_en}",
                             "title_ar": f"حرفة مشابهة في {cat_ar}: {prod.title_ar}",
-                            "recommendation_en": f"Available now from {art.business_name_en} ({art.village}) for AED {prod.price_aed:.0f}.",
-                            "recommendation_ar": f"متوفرة الآن لدى {art.business_name_ar} ({art.village}) بسعر {prod.price_aed:.0f} درهم.",
-                            "evidence_en": f"Matched your recorded interest in {cat_en} while introducing an unvisited Liwa workshop.",
-                            "evidence_ar": f"متوافقة مع اهتمامك المسجل بـ {cat_ar} وتعرّفك على ورشة جديدة في ليوا.",
+                            "recommendation_en": f"Listed by {art.business_name_en} ({art.village}) — {p_en}.",
+                            "recommendation_ar": f"مدرجة لدى {art.business_name_ar} ({art.village}) — {p_ar}.",
+                            "evidence_en": f"Matched your recorded interest in {cat_en} while introducing an unvisited seller.",
+                            "evidence_ar": f"متوافقة مع اهتمامك المسجل بـ {cat_ar} وتعرّفك على متجر جديد.",
                         }
                     )
                     if len(fups) >= 5:

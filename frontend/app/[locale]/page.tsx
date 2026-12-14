@@ -6,14 +6,16 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  BookOpen,
   Compass,
+  ExternalLink,
   Mic,
   QrCode,
   ShieldCheck,
   Sparkles,
   Store,
 } from "lucide-react";
-import { apiFetch, Artisan, Product, resolveMediaUrl } from "@/lib/api";
+import { apiFetch, Artisan, CatalogSummary, CulturalStory, Product, resolveMediaUrl } from "@/lib/api";
 import { getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 
@@ -25,15 +27,21 @@ export default function HomePage({ params }: { params: { locale: string } }) {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [artisans, setArtisans] = useState<Artisan[]>([]);
+  const [stories, setStories] = useState<CulturalStory[]>([]);
+  const [summary, setSummary] = useState<CatalogSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
-      apiFetch<Product[]>("/products?availability=available").catch(() => []),
-      apiFetch<Artisan[]>("/artisans").catch(() => []),
-    ]).then(([prods, arts]) => {
+      apiFetch<Product[]>("/products?catalog_mode=verified_only&sort=featured").catch(() => []),
+      apiFetch<Artisan[]>("/artisans?catalog_mode=verified_only").catch(() => []),
+      apiFetch<CulturalStory[]>("/cultural-stories").catch(() => []),
+      apiFetch<CatalogSummary>("/catalog/summary").catch(() => null),
+    ]).then(([prods, arts, st, sum]) => {
       setProducts(prods.slice(0, 6));
       setArtisans(arts.slice(0, 4));
+      setStories(st.slice(0, 4));
+      setSummary(sum);
       setLoading(false);
     });
   }, []);
@@ -74,10 +82,10 @@ export default function HomePage({ params }: { params: { locale: string } }) {
       {/* Editorial Hero */}
       <section className="relative overflow-hidden border-b border-sand/70 bg-gradient-to-b from-white via-ivory to-ivory">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-palm shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-gold" />
-              <span>{dict.hero.eyebrow}</span>
+          <div className="min-w-0 lg:col-span-6">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-gold/50 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-palm shadow-sm">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" />
+              <span className="truncate">{dict.hero.eyebrow}</span>
             </div>
 
             <h1 className="mt-5 font-serif text-4xl font-bold leading-[1.12] tracking-tight text-charcoal sm:text-5xl">
@@ -103,13 +111,13 @@ export default function HomePage({ params }: { params: { locale: string } }) {
               </Link>
             </div>
 
-            <div className="mt-7 inline-flex items-center gap-2 rounded-xl border border-sand/80 bg-white px-3.5 py-2 text-xs text-charcoal-muted shadow-sm">
+            <div className="mt-7 inline-flex max-w-full items-center gap-2 rounded-xl border border-sand/80 bg-white px-3.5 py-2 text-xs text-charcoal-muted shadow-sm">
               <ShieldCheck className="h-4 w-4 shrink-0 text-palm" />
-              <span>{dict.hero.demoBadge}</span>
+              <span className="break-words">{dict.hero.demoBadge}</span>
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="relative overflow-hidden rounded-3xl border border-sand/80 bg-white p-3 shadow-soft ring-1 ring-gold/20">
               <img
                 src="/images/liwa-oasis-hero.png"
@@ -118,21 +126,21 @@ export default function HomePage({ params }: { params: { locale: string } }) {
               />
               <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
                 <div className="rounded-xl border border-sand/60 bg-ivory px-3 py-2.5">
-                  <p className="font-serif text-2xl font-bold text-palm">{artisans.length ? "10+" : "—"}</p>
+                  <p className="font-serif text-2xl font-bold text-palm">{summary ? summary.researched_businesses : "12"}</p>
                   <p className="text-[11px] font-medium text-charcoal-muted">
-                    {isAr ? "ورش حرفية في ليوا" : "Liwa Craft Workshops"}
+                    {isAr ? "جهة إماراتية موثّقة" : "Verified UAE Sellers"}
                   </p>
                 </div>
                 <div className="rounded-xl border border-sand/60 bg-ivory px-3 py-2.5">
-                  <p className="font-serif text-2xl font-bold text-terracotta">32+</p>
+                  <p className="font-serif text-2xl font-bold text-terracotta">{summary ? summary.verified_products : "71"}</p>
                   <p className="text-[11px] font-medium text-charcoal-muted">
-                    {isAr ? "منتجاً ثنائي اللغة" : "Bilingual Craft Pieces"}
+                    {isAr ? "منتجاً موثّق المصدر" : "Source-Verified Listings"}
                   </p>
                 </div>
                 <div className="rounded-xl border border-sand/60 bg-ivory px-3 py-2.5">
-                  <p className="font-serif text-2xl font-bold text-charcoal">100%</p>
+                  <p className="font-serif text-2xl font-bold text-charcoal">{summary ? summary.cultural_stories_count : "7"}</p>
                   <p className="text-[11px] font-medium text-charcoal-muted">
-                    {isAr ? "تأكيد بشري قبل النشر" : "Human-Confirmed AI"}
+                    {isAr ? "حكايات تراثية موثقة" : "Emirati Craft Stories"}
                   </p>
                 </div>
               </div>
@@ -245,10 +253,10 @@ export default function HomePage({ params }: { params: { locale: string } }) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-terracotta">
-                {isAr ? "سوق تراث ليوا" : "LIWA CRAFT CATALOG"}
+                {isAr ? "الكتالوج الإماراتي الموثق" : "SOURCE-VERIFIED UAE HERITAGE CATALOG"}
               </span>
               <h2 className="mt-1 font-serif text-3xl font-bold text-charcoal">
-                {isAr ? "مختارات من حرفيي الواحة" : "Featured Handcrafted Pieces"}
+                {isAr ? "مختارات موثقة من ليوا وأبوظبي" : "Featured Verified Emirati Listings"}
               </h2>
             </div>
             <Link href={`/${locale}/marketplace`} className="btn-secondary">
@@ -273,41 +281,41 @@ export default function HomePage({ params }: { params: { locale: string } }) {
         </div>
       </section>
 
-      {/* Featured Liwa Artisans */}
+      {/* Featured Verified UAE Heritage Sellers */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-palm">
-              {isAr ? "ما بعد المهرجان" : "BEYOND THE FESTIVAL"}
+              {isAr ? "الدليل الإماراتي الموثق" : "VERIFIED UAE CULTURAL DIRECTORY"}
             </span>
             <h2 className="mt-1 font-serif text-3xl font-bold text-charcoal">
-              {isAr ? "تعرّف على ورش واحة ليوا" : "Persistent Digital Storefronts in Liwa"}
+              {isAr ? "مؤسسات ومتاجر تراثية إماراتية موثّقة" : "Documented UAE Heritage Sellers & Institutions"}
             </h2>
           </div>
           <Link href={`/${locale}/artisans`} className="btn-secondary">
             <Compass className="h-4 w-4 text-palm" />
-            <span>{isAr ? "دليل الحرفيين" : "All Artisans"}</span>
+            <span>{isAr ? "عرض الدليل الكامل" : "All Sellers & Artisans"}</span>
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {artisans.map((art) => (
             <Link
               key={art.id}
               href={`/${locale}/artisans/${art.slug}`}
-              className="heritage-card group flex flex-col p-5"
+              className="heritage-card group flex min-w-0 flex-col p-5"
             >
               <div className="flex items-center gap-3">
                 <img
                   src={resolveMediaUrl(art.avatar_url)}
                   alt={localizedField(locale, art.business_name_en, art.business_name_ar)}
-                  className="h-14 w-14 rounded-xl border border-sand object-cover"
+                  className="h-14 w-14 shrink-0 rounded-xl border border-sand object-cover"
                 />
                 <div className="min-w-0">
                   <h3 className="truncate font-serif text-base font-bold text-charcoal group-hover:text-palm">
                     {localizedField(locale, art.business_name_en, art.business_name_ar)}
                   </h3>
-                  <p className="text-xs text-terracotta">
+                  <p className="truncate text-xs text-terracotta">
                     {localizedField(locale, art.craft_specialty_en, art.craft_specialty_ar)}
                   </p>
                 </div>
@@ -316,13 +324,75 @@ export default function HomePage({ params }: { params: { locale: string } }) {
                 {localizedField(locale, art.bio_en, art.bio_ar)}
               </p>
               <div className="mt-4 flex items-center justify-between border-t border-sand/60 pt-3 text-[11px] font-medium text-charcoal-muted">
-                <span>{art.village}, Liwa</span>
-                <span className="font-mono text-palm">{art.short_code}</span>
+                <span className="truncate">{art.region || art.village}</span>
+                <span className="shrink-0 font-semibold text-palm">
+                  {art.product_count} {isAr ? "منتج" : "items"}
+                </span>
               </div>
             </Link>
           ))}
         </div>
       </section>
+
+      {/* Emirati Cultural Heritage Storytelling (Strictly Separated from Individual Product Claims) */}
+      {stories.length > 0 && (
+        <section className="border-t border-sand/70 bg-white/70 py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-palm">
+                  <BookOpen className="h-3.5 w-3.5 text-gold" />
+                  <span>{isAr ? "حكايات الحرف الإماراتية" : "EMIRATI HERITAGE STORYTELLING"}</span>
+                </span>
+                <h2 className="mt-1 font-serif text-3xl font-bold text-charcoal">
+                  {isAr ? "تقاليد الحرف من ليوا إلى أبوظبي" : "Living Craft Traditions of the UAE"}
+                </h2>
+                <p className="mt-1 max-w-2xl text-xs text-charcoal-muted">
+                  {isAr
+                    ? "قصص ثقافية عامة مستندة إلى مصادر اليونسكو ودائرة الثقافة والسياحة بأبوظبي، ومفصولة عن مواصفات كل منتج."
+                    : "Researched cultural context sourced from UNESCO Intangible Cultural Heritage and DCT Abu Dhabi — kept distinct from individual product claims."}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-8 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {stories.map((st) => (
+                <article key={st.id} className="heritage-card flex min-w-0 flex-col overflow-hidden">
+                  <div className="aspect-[16/10] w-full shrink-0 overflow-hidden bg-ivory">
+                    <img
+                      src={resolveMediaUrl(st.image_url)}
+                      alt={localizedField(locale, st.title_en, st.title_ar)}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-terracotta">
+                      {localizedField(locale, st.subtitle_en, st.subtitle_ar)}
+                    </p>
+                    <h3 className="mt-1 font-serif text-base font-bold text-charcoal">
+                      {localizedField(locale, st.title_en, st.title_ar)}
+                    </h3>
+                    <p className="mt-2 line-clamp-4 flex-1 text-xs leading-relaxed text-charcoal-muted">
+                      {localizedField(locale, st.story_en, st.story_ar)}
+                    </p>
+                    {st.source_url && (
+                      <a
+                        href={st.source_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex max-w-full items-center gap-1 text-[11px] font-semibold text-palm hover:underline"
+                      >
+                        <span className="min-w-0 truncate">{st.source_name}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

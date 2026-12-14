@@ -113,6 +113,11 @@ export interface Artisan {
   qr_code_token: string;
   short_code?: string | null;
   product_count: number;
+  listing_type: "source_verified_public" | "participating_artisan" | "demo";
+  source_url: string;
+  region: string;
+  verified_at: string;
+  is_participating_seller: boolean;
   is_demo: boolean;
   created_at: string;
 }
@@ -127,6 +132,10 @@ export interface ProductArtisanBrief {
   village: string;
   location_en: string;
   location_ar: string;
+  region?: string;
+  listing_type: "source_verified_public" | "participating_artisan" | "demo";
+  source_url?: string;
+  is_participating_seller?: boolean;
   is_demo: boolean;
 }
 
@@ -144,17 +153,56 @@ export interface Product {
   tags: string[];
   materials_en: string;
   materials_ar: string;
-  price_aed: number;
-  availability_status: "available" | "made_to_order" | "out_of_stock";
+  price_aed: number | null;
+  availability_status: "available" | "made_to_order" | "out_of_stock" | "check_with_seller";
   stock_quantity: number;
   dimensions_note: string;
   image_url: string;
+  listing_type: "source_verified_public" | "participating_artisan" | "demo";
+  source_url: string;
+  image_source_url: string;
+  image_license: string;
+  image_is_representative: boolean;
+  verified_at: string;
+  verification_status: string;
+  external_product_code?: string | null;
   is_published: boolean;
   human_confirmed: boolean;
   ai_generated_metadata: Record<string, unknown>;
   is_demo: boolean;
   created_at: string;
   artisan?: ProductArtisanBrief | null;
+}
+
+export interface CulturalStory {
+  id: number;
+  slug: string;
+  craft_key: string;
+  title_en: string;
+  title_ar: string;
+  subtitle_en: string;
+  subtitle_ar: string;
+  story_en: string;
+  story_ar: string;
+  heritage_context_en: string;
+  heritage_context_ar: string;
+  source_name: string;
+  source_url: string;
+  image_url: string;
+}
+
+export interface CatalogSummary {
+  researched_businesses: number;
+  consenting_participating_sellers: number;
+  demo_workshops: number;
+  verified_products: number;
+  verified_liwa_al_dhafra_products: number;
+  verified_products_with_published_price: number;
+  verified_products_price_on_request: number;
+  participating_products: number;
+  demo_products: number;
+  total_published_products: number;
+  cultural_stories_count: number;
 }
 
 export interface DiscoveryRecommendation {

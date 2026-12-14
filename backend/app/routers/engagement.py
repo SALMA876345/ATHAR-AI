@@ -248,6 +248,15 @@ def create_inquiry(
     if not artisan:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Artisan not found.")
 
+    if artisan.listing_type == "source_verified_public" and not artisan.is_participating_seller:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Direct ATHAR inquiries are only enabled for consenting participating artisans and labeled demo workshops. "
+                "Please use 'View Original Seller' to contact this publicly documented business directly."
+            ),
+        )
+
     product = None
     if payload.product_id:
         product = db.get(Product, payload.product_id)

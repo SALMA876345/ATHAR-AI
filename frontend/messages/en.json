@@ -27,7 +27,7 @@
     "ctaDiscover": "Ask AI Discovery Assistant",
     "ctaMarketplace": "Explore Liwa Marketplace",
     "ctaOnboard": "Artisan Onboarding Studio",
-    "demoBadge": "Synthetic Liwa Demo Dataset Active — Fictional Profiles Labeled"
+    "demoBadge": "71 Source-Verified UAE Listings + Labeled Demo Mode — Partnerships Never Fabricated"
   },
   "pillars": {
     "title": "How ATHAR AI Extends the Festival Year-Round",
@@ -47,7 +47,13 @@
     "available": "Available",
     "madeToOrder": "Made to Order",
     "outOfStock": "Out of Stock",
-    "demoLabel": "Demo Data",
+    "checkWithSeller": "Check with seller",
+    "priceOnRequest": "Price on request",
+    "sourceVerifiedLabel": "Source-Verified",
+    "participatingLabel": "Participating Artisan",
+    "viewOriginalSeller": "View Seller",
+    "representativePhoto": "Representative photo",
+    "demoLabel": "Demo Listing",
     "viewDetails": "View Craft",
     "visitStorefront": "Visit Storefront",
     "save": "Save",
@@ -61,17 +67,25 @@
     "yearsActive": "years active"
   },
   "categories": {
-    "palm_frond_weaving": "Palm-Frond Weaving (Khoos)",
-    "traditional_baskets": "Traditional Baskets",
-    "sadu_textiles": "Sadu-Inspired Textiles",
-    "pottery": "Desert Pottery & Clay",
-    "handmade_gifts": "Handmade Gifts",
+    "sadu_textiles": "Al Sadu Textiles",
+    "palm_frond_weaving": "Al Khoos Palm-Frond Crafts",
+    "talli_embroidery": "Al Talli Embroidery",
+    "pottery": "Traditional Pottery",
+    "liwa_dates": "Liwa Dates & Date Products",
+    "arabic_coffee_accessories": "Arabic Coffee Accessories",
+    "incense_and_perfumery": "Bakhoor & Emirati Incense",
+    "mabkhara_burners": "Mabkhara Incense Burners",
+    "traditional_baskets": "Traditional Woven Baskets",
+    "heritage_jewelry": "Heritage Jewelry & Accessories",
+    "handmade_gifts": "Emirati Gift Boxes & Gifts",
+    "household_crafts": "Traditional Household Crafts",
     "cultural_souvenirs": "Cultural Souvenirs",
-    "date_craft_packaging": "Liwa Date Craft & Trays",
-    "incense_and_perfumery": "Emirati Bukhoor & Crafts"
+    "traditional_foods": "Traditional Food Products",
+    "contemporary_emirati_crafts": "Contemporary Emirati Crafts",
+    "date_craft_packaging": "Liwa Date Craft & Trays"
   },
   "footer": {
-    "mission": "Built for the Tatweer Hackathon Community Track to connect seasonal visitors with local artisans in Liwa, Al Dhafra, Abu Dhabi.",
-    "disclaimer": "All seeded artisan profiles, stories, and baseline analytics events are synthetic demonstration data created for evaluation."
+    "mission": "Built for the Tatweer Hackathon Community Track to connect seasonal visitors with local artisans and verified Emirati cultural commerce across Liwa, Al Dhafra, and Abu Dhabi.",
+    "disclaimer": "Source-verified public listings link directly to original UAE sellers (not ATHAR partners); synthetic demo workshops remain explicitly labeled for workflow demonstrations."
   }
 }
