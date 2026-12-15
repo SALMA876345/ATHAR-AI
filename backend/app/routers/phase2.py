@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models.entities import ParticipantFeedback, SavedJourney, User
 from app.security.auth import get_current_user, get_optional_user, record_audit_log, require_roles
@@ -235,6 +236,7 @@ def get_participant_feedback_summary(
     def _avg(vals: list[int]) -> Optional[float]:
         return round(sum(vals) / len(vals), 2) if vals else None
 
+    include_individual = (not settings.is_public_testing) or bool(_user and _user.role == "organizer")
     return {
         "genuine_responses_count": count,
         "validation_complete_for_milestone_3": count >= 2,
@@ -250,24 +252,28 @@ def get_participant_feedback_summary(
             "post_festival_saving_usefulness": _avg([r.post_festival_saving_usefulness for r in rows]),
             "likelihood_to_use": _avg([r.likelihood_to_use for r in rows]),
         },
-        "responses": [
-            {
-                "id": r.id,
-                "participant_code": r.participant_code,
-                "participant_role": r.participant_role,
-                "locale": r.locale,
-                "consent_given": r.consent_given,
-                "ease_of_navigation": r.ease_of_navigation,
-                "clarity_of_solution": r.clarity_of_solution,
-                "ease_of_onboarding": r.ease_of_onboarding,
-                "discovery_usefulness": r.discovery_usefulness,
-                "post_festival_saving_usefulness": r.post_festival_saving_usefulness,
-                "likelihood_to_use": r.likelihood_to_use,
-                "most_valuable_feature": r.most_valuable_feature,
-                "main_difficulty": r.main_difficulty,
-                "suggested_improvements": r.suggested_improvements,
-                "created_at": r.created_at,
-            }
-            for r in rows
-        ],
+        "responses": (
+            [
+                {
+                    "id": r.id,
+                    "participant_code": r.participant_code,
+                    "participant_role": r.participant_role,
+                    "locale": r.locale,
+                    "consent_given": r.consent_given,
+                    "ease_of_navigation": r.ease_of_navigation,
+                    "clarity_of_solution": r.clarity_of_solution,
+                    "ease_of_onboarding": r.ease_of_onboarding,
+                    "discovery_usefulness": r.discovery_usefulness,
+                    "post_festival_saving_usefulness": r.post_festival_saving_usefulness,
+                    "likelihood_to_use": r.likelihood_to_use,
+                    "most_valuable_feature": r.most_valuable_feature,
+                    "main_difficulty": r.main_difficulty,
+                    "suggested_improvements": r.suggested_improvements,
+                    "created_at": r.created_at,
+                }
+                for r in rows
+            ]
+            if include_individual
+            else []
+        ),
     }

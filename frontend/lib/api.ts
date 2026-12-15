@@ -1,12 +1,15 @@
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== "undefined" ? "/api/v1" : "http://127.0.0.1:8000/api/v1");
 
-export const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
+export const BACKEND_ORIGIN = API_BASE_URL.startsWith("http")
+  ? API_BASE_URL.replace(/\/api\/v1\/?$/, "")
+  : "";
 
 export function resolveMediaUrl(url?: string | null): string {
   if (!url) return "/images/crafts/palm-weaving.png";
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  if (url.startsWith("/uploads/")) return `${BACKEND_ORIGIN}${url}`;
+  if (url.startsWith("/uploads/")) return BACKEND_ORIGIN ? `${BACKEND_ORIGIN}${url}` : url;
   return url;
 }
 

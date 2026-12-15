@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, Sparkles, X } from "lucide-react";
+import { Lock, ShieldCheck, Sparkles, X } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Locale } from "@/lib/i18n";
 
@@ -45,9 +46,19 @@ export function AuthModal({ locale }: { locale: Locale }) {
   const [businessName, setBusinessName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [publicTestingMode, setPublicTestingMode] = useState(true);
+
+  useEffect(() => {
+    apiFetch<{ public_testing_mode?: boolean }>("/health")
+      .then((h) => setPublicTestingMode(h?.public_testing_mode !== false))
+      .catch(() => setPublicTestingMode(true));
+  }, []);
 
   useEffect(() => {
     if (!openAuthModal) return;
+    apiFetch<{ public_testing_mode?: boolean }>("/health")
+      .then((h) => setPublicTestingMode(h?.public_testing_mode !== false))
+      .catch(() => setPublicTestingMode(true));
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenAuthModal(false);
     };
@@ -181,7 +192,7 @@ export function AuthModal({ locale }: { locale: Locale }) {
 
         {tab === "demo" && (
           <div className="mt-4 space-y-2.5">
-            {DEMO_USERS.map((d) => (
+            {DEMO_USERS.filter((d) => !publicTestingMode || d.role === "visitor").map((d) => (
               <button
                 key={d.email}
                 data-testid={`demo-login-${d.role}`}
@@ -204,12 +215,23 @@ export function AuthModal({ locale }: { locale: Locale }) {
                 </span>
               </button>
             ))}
-            <p className="flex items-center gap-1.5 pt-1 text-[11px] text-charcoal-muted">
-              <ShieldCheck className="h-3.5 w-3.5 text-palm" />
-              {isAr
-                ? "حسابات افتراضية للتقييم — كلمة المرور لجميعها: DemoPassword123!"
-                : "Fictional evaluation accounts — shared demo password: DemoPassword123!"}
-            </p>
+            {publicTestingMode ? (
+              <div className="flex items-start gap-2 rounded-xl border border-gold/50 bg-white p-3 text-[11px] text-charcoal-muted">
+                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-palm" />
+                <span>
+                  {isAr
+                    ? "وضع الاختبار العام نشط: تم تعطيل حسابات الحرفي والمنظم التجريبية على الخادم لحماية البيانات. يمكنك الدخول بحساب الزائر أو إنشاء حساب زائر."
+                    : "Public Testing Mode active: privileged demo Artisan & Organizer accounts are locked server-side for security. Sign in as Demo Visitor or register a Visitor account."}
+                </span>
+              </div>
+            ) : (
+              <p className="flex items-center gap-1.5 pt-1 text-[11px] text-charcoal-muted">
+                <ShieldCheck className="h-3.5 w-3.5 text-palm" />
+                {isAr
+                  ? "حسابات افتراضية للتقييم — كلمة المرور لجميعها: DemoPassword123!"
+                  : "Fictional evaluation accounts — shared demo password: DemoPassword123!"}
+              </p>
+            )}
           </div>
         )}
 
@@ -251,26 +273,28 @@ export function AuthModal({ locale }: { locale: Locale }) {
 
         {tab === "register" && (
           <form onSubmit={handleRegister} className="mt-4 space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setRole("visitor")}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
-                  role === "visitor" ? "border-palm bg-palm text-ivory" : "border-sand-dark bg-white text-charcoal"
-                }`}
-              >
-                {isAr ? "زائر / مشتري" : "Visitor Account"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("artisan")}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
-                  role === "artisan" ? "border-palm bg-palm text-ivory" : "border-sand-dark bg-white text-charcoal"
-                }`}
-              >
-                {isAr ? "حرفي محلي" : "Local Artisan Account"}
-              </button>
-            </div>
+            {!publicTestingMode && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRole("visitor")}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                    role === "visitor" ? "border-palm bg-palm text-ivory" : "border-sand-dark bg-white text-charcoal"
+                  }`}
+                >
+                  {isAr ? "زائر / مشتري" : "Visitor Account"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole("artisan")}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                    role === "artisan" ? "border-palm bg-palm text-ivory" : "border-sand-dark bg-white text-charcoal"
+                  }`}
+                >
+                  {isAr ? "حرفي محلي" : "Local Artisan Account"}
+                </button>
+              </div>
+            )}
             <div>
               <label htmlFor="auth-reg-name" className="mb-1 block text-xs font-semibold text-charcoal">
                 {isAr ? "الاسم الكامل" : "Full Name"}

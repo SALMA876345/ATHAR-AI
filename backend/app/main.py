@@ -29,9 +29,9 @@ app = FastAPI(
         "Digital Heritage Passport, Beyond-the-Festival customer relationships, and Economic Intelligence "
         "for local artisans in Liwa, Al Dhafra, Abu Dhabi, UAE."
     ),
-    openapi_url="/api/v1/openapi.json",
-    docs_url="/api/v1/docs",
-    redoc_url="/api/v1/redoc",
+    openapi_url=None if settings.is_public_testing else "/api/v1/openapi.json",
+    docs_url=None if settings.is_public_testing else "/api/v1/docs",
+    redoc_url=None if settings.is_public_testing else "/api/v1/redoc",
     lifespan=lifespan,
 )
 
@@ -94,4 +94,5 @@ def health_check():
         "gemini_model": diag["gemini_model"],
         "ollama_reachable": diag["ollama_reachable_with_models"],
         "local_fallback_ready": True,
+        "public_testing_mode": settings.is_public_testing,
     }

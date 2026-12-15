@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 15.0
 
     rate_limit_requests_per_minute: int = 600
+    public_testing_mode: bool = False
+
+    @property
+    def is_public_testing(self) -> bool:
+        env_flag = os.getenv("ATHAR_PUBLIC_TESTING_MODE", "").strip().lower()
+        return self.public_testing_mode or env_flag in {"1", "true", "yes", "on"}
 
     @property
     def cors_origin_list(self) -> List[str]:

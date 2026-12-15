@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const BACKEND_INTERNAL_ORIGIN = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
+
 const nextConfig = {
   images: {
     unoptimized: true,
@@ -6,8 +8,12 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: "/api/v1/:path*",
+        destination: `${BACKEND_INTERNAL_ORIGIN}/api/v1/:path*`,
+      },
+      {
         source: "/uploads/:path*",
-        destination: "http://127.0.0.1:8000/uploads/:path*",
+        destination: `${BACKEND_INTERNAL_ORIGIN}/uploads/:path*`,
       },
     ];
   },

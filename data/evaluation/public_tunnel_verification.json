@@ -1,0 +1,96 @@
+{
+  "public_url": "https://condo-filter-repository-strategies.trycloudflare.com",
+  "health": {
+    "status": "ok",
+    "service": "athar-ai-backend",
+    "version": "1.0.0",
+    "database": "connected",
+    "ai_provider_active": "local_deterministic_nlp",
+    "ai_execution_mode": "local_deterministic_fallback",
+    "gemini_configured": false,
+    "gemini_model": "gemini-2.5-flash",
+    "ollama_reachable": false,
+    "local_fallback_ready": true,
+    "public_testing_mode": true
+  },
+  "security_checks": {
+    "public_testing_mode_active": true,
+    "docs_disabled_404": true,
+    "organizer_analytics_blocked_unauth": true,
+    "organizer_demo_login_blocked_403": true,
+    "artisan_demo_login_blocked_403": true,
+    "demo_accounts_exposed_roles": [
+      "visitor"
+    ],
+    "feedback_individual_responses_redacted": true
+  },
+  "localhost_requests_detected": [],
+  "console_errors": [],
+  "desktop_checks": {
+    "home_en": {
+      "loaded": true
+    },
+    "marketplace_en": {
+      "has_71_verified": true
+    },
+    "discover_ar_rtl": {
+      "rtl_active": true,
+      "budget_200_parsed": true,
+      "explain_ai_present": true
+    },
+    "auth_public_mode": {
+      "hasVisitorBtn": true,
+      "artisanHidden": true,
+      "organizerHidden": true,
+      "signedInOverHttps": true
+    }
+  },
+  "mobile_checks": [
+    {
+      "name": "mobile_en",
+      "route": "/en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "name": "mobile_ar",
+      "route": "/ar",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "name": "mobile_marketplace",
+      "route": "/en/marketplace",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "name": "mobile_feedback_en",
+      "route": "/en/feedback",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "name": "mobile_feedback_ar",
+      "route": "/ar/feedback",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenImages": 0
+    }
+  ],
+  "remote_feedback_persistence": {
+    "before_count": 0,
+    "after_submit_count": 1,
+    "persisted_via_public_https": true,
+    "ui_confirmation_shown": true
+  }
+}
