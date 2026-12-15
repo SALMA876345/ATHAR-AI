@@ -32,6 +32,11 @@ backend/data/athar.db
 backend/uploads/*
 !backend/uploads/.gitkeep
 
+# Private Participant Feedback Exports (Never publish raw responses)
+data/validation/genuine_participant_feedback.csv
+data/validation/*responses*.csv
+data/validation/*private*
+
 # Environment & Secrets
 .env
 .env.local

@@ -1,7 +1,7 @@
 {
   "genuine_participant_count": 0,
   "milestone_3_threshold_met": false,
-  "csv_export_path": "C:\\Users\\Acer\\Downloads\\ATHAR AI\\data\\validation\\genuine_participant_feedback.csv",
+  "csv_export_path": "data/validation/genuine_participant_feedback.csv",
   "status": "INCOMPLETE_PENDING_REAL_PARTICIPANTS",
   "averages": {
     "ease_of_navigation": null,
