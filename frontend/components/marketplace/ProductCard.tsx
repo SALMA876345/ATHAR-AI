@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ExternalLink, Heart, MapPin, ShieldCheck, Sparkles } from "lucide-react";
-import { apiFetch, Product, resolveMediaUrl } from "@/lib/api";
+import { apiFetch, Product } from "@/lib/api";
 import { categoryLabel, getDictionary, Locale, localizedField } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth-context";
+import { isOfficialPhotoPlaceholder, ProductVisual } from "@/components/marketplace/ProductVisual";
 
 export interface ProductCardScores {
   semantic_relevance: number;
@@ -101,13 +102,18 @@ export function ProductCard({
       {/* Uniform 4:3 Editorial Craft Photography Frame */}
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-ivory">
         <Link href={`/${locale}/products/${product.id}`} className="block h-full w-full">
-          <img
-            src={resolveMediaUrl(product.image_url)}
-            alt={title}
+          <ProductVisual
+            imageUrl={product.image_url}
+            title={title}
+            category={product.category}
+            sellerName={artisanName}
+            locale={locale}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         </Link>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-charcoal/20 to-transparent" />
+        {!isOfficialPhotoPlaceholder(product.image_url) && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-charcoal/20 to-transparent" />
+        )}
         <div className="absolute top-3 flex max-w-[78%] flex-wrap items-center gap-1.5 ltr:left-3 rtl:right-3">
           <span className="truncate rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-palm shadow-sm backdrop-blur-sm">
             {categoryLabel(locale, product.category)}
@@ -127,7 +133,7 @@ export function ProductCard({
             </span>
           )}
         </div>
-        {product.image_is_representative && (
+        {product.image_is_representative && !isOfficialPhotoPlaceholder(product.image_url) && (
           <span className="pointer-events-none absolute bottom-2 rounded-md bg-charcoal/65 px-2 py-0.5 text-[10px] font-medium text-ivory/95 backdrop-blur-sm ltr:left-2.5 rtl:right-2.5">
             {dict.common.representativePhoto}
           </span>

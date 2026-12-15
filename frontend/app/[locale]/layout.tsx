@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDictionary, isRTL, normalizeLocale } from "@/lib/i18n";
 import { Navbar } from "@/components/ui/Navbar";
 import { AuthModal } from "@/components/ui/AuthModal";
+import { ScrollToTopOnRoute } from "@/components/ScrollToTopOnRoute";
 
 export default function LocaleLayout({
   children,
@@ -16,10 +17,11 @@ export default function LocaleLayout({
   const rtl = isRTL(locale);
 
   return (
-    <div dir={rtl ? "rtl" : "ltr"} lang={locale} className="flex min-h-screen flex-col bg-ivory">
+    <div dir={rtl ? "rtl" : "ltr"} lang={locale} className="flex min-h-screen flex-col bg-ivory scroll-pt-24">
+      <ScrollToTopOnRoute />
       <Navbar locale={locale} />
       <AuthModal locale={locale} />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 scroll-mt-20">{children}</main>
       <footer className="mt-16 border-t border-sand/80 bg-charcoal text-ivory">
         <div className="liwa-pattern-strip h-2 w-full" />
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

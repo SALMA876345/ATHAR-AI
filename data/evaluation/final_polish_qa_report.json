@@ -1,0 +1,235 @@
+{
+  "authenticity_checks": {
+    "verified_products_count": 71,
+    "verified_sellers_count": 12,
+    "ai_images_on_real_products": 0,
+    "hospitality_bowl_image": "/images/catalog/liwa-khalas-dates.png",
+    "winter_basket_image": "placeholder://official-seller-photo",
+    "irthi_notebook_image": "placeholder://official-seller-photo",
+    "broken_source_link_format_count": 0
+  },
+  "routes": [
+    {
+      "name": "01_discover_after",
+      "route": "/en/discover",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 5,
+      "textLen": 3990,
+      "console_errors": []
+    },
+    {
+      "name": "02_marketplace_after",
+      "route": "/en/marketplace",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 42,
+      "textLen": 25795,
+      "console_errors": []
+    },
+    {
+      "name": "03_journey_after",
+      "route": "/en/journey",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 0,
+      "textLen": 2141,
+      "console_errors": []
+    },
+    {
+      "name": "04_passport_after",
+      "route": "/en/passport",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 0,
+      "textLen": 2339,
+      "console_errors": []
+    },
+    {
+      "name": "05_impact_after",
+      "route": "/en/organizer/impact",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 0,
+      "textLen": 3455,
+      "console_errors": []
+    },
+    {
+      "name": "06_artisans_after",
+      "route": "/en/artisans",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 0,
+      "textLen": 5262,
+      "console_errors": []
+    },
+    {
+      "name": "07_home_en_after",
+      "route": "/en",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 8,
+      "textLen": 8297,
+      "console_errors": []
+    },
+    {
+      "name": "08_home_ar_after",
+      "route": "/ar",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 8,
+      "textLen": 6624,
+      "console_errors": []
+    },
+    {
+      "name": "09_product_bowl_after",
+      "route": "/en/products/33",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 2,
+      "textLen": 3398,
+      "console_errors": []
+    },
+    {
+      "name": "10_product_winter_placeholder_after",
+      "route": "/en/products/34",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 2,
+      "textLen": 3329,
+      "console_errors": []
+    },
+    {
+      "name": "11_seller_liwa_after",
+      "route": "/en/artisans/liwa-dates-factory-al-dhafra",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 23,
+      "textLen": 12320,
+      "console_errors": []
+    },
+    {
+      "name": "12_discover_ar_after",
+      "route": "/ar/discover",
+      "status": 200,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "navCoversH1": false,
+      "brokenCount": 0,
+      "imgCount": 5,
+      "textLen": 3331,
+      "console_errors": []
+    }
+  ],
+  "scroll_reset_ok": true,
+  "sticky_nav_overlap_failures": 0,
+  "total_console_errors": 0,
+  "total_broken_images": 0,
+  "total_overflows": 0,
+  "role_switch_checks": {
+    "visitorSignedIn": true,
+    "visitorBlockedOrganizer": true,
+    "organizerLoaded": true
+  },
+  "discover_presearch_checks": {
+    "has_curated_collections": true,
+    "has_gift_discovery": true,
+    "has_suggested_products": true,
+    "default_verified_mode": true
+  },
+  "mobile_checks": [
+    {
+      "name": "mobile_home_en",
+      "route": "/en",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenCount": 0
+    },
+    {
+      "name": "mobile_discover_en",
+      "route": "/en/discover",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenCount": 0
+    },
+    {
+      "name": "mobile_marketplace_en",
+      "route": "/en/marketplace",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenCount": 0
+    },
+    {
+      "name": "mobile_journey_en",
+      "route": "/en/journey",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenCount": 0
+    },
+    {
+      "name": "mobile_passport_en",
+      "route": "/en/passport",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenCount": 0
+    },
+    {
+      "name": "mobile_impact_en",
+      "route": "/en/organizer/impact",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "brokenCount": 0
+    }
+  ]
+}

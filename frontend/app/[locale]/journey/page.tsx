@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  Accessibility,
   Award,
   BookmarkCheck,
   CheckCircle2,
   Clock,
   Compass,
+  ExternalLink,
   Info,
+  Landmark,
   Map,
   RefreshCw,
   ShieldCheck,
@@ -87,7 +88,6 @@ export default function AtharJourneyPage({ params }: { params: { locale: string 
   const [stopsCount, setStopsCount] = useState(3);
   const [selectedCrafts, setSelectedCrafts] = useState<string[]>(["palm_frond_weaving", "sadu_textiles"]);
   const [selectedThemes, setSelectedThemes] = useState<string[]>(["oasis_palm_heritage", "emirati_hospitality"]);
-  const [stepFree, setStepFree] = useState(true);
   const [relaxedPace, setRelaxedPace] = useState(false);
 
   const [plan, setPlan] = useState<JourneyPlanResponse | null>(null);
@@ -114,7 +114,7 @@ export default function AtharJourneyPage({ params }: { params: { locale: string 
           product_interests: selectedCrafts,
           cultural_interests: selectedThemes,
           preferred_stops: stopsCount,
-          accessibility_step_free: stepFree,
+          accessibility_step_free: false,
           relaxed_pace: relaxedPace,
           exclude_artisan_ids: excludeList,
           locale,
@@ -162,30 +162,105 @@ export default function AtharJourneyPage({ params }: { params: { locale: string 
         <div className="liwa-pattern-strip h-2 w-full" />
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-gold-light">
-              <Map className="h-3.5 w-3.5" />
-              {isAr ? "مخطط الرحلة الثقافية الذكي · أثر" : "ATHAR JOURNEY · AI CULTURAL ITINERARY PLANNER"}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-gold-light">
+                <Map className="h-3.5 w-3.5" />
+                {isAr ? "رحلة أثر الثقافية" : "ATHAR CULTURAL JOURNEY"}
+              </span>
+              <span className="rounded-full bg-charcoal/55 px-3 py-1 text-[11px] font-medium text-sand-light">
+                {isAr ? "محاكاة تخطيط المهرجان (ورش تجريبية)" : "Simulated Festival Trail Planner"}
+              </span>
+            </div>
             <h1 className="mt-3 font-serif text-3xl font-bold leading-tight sm:text-4xl">
-              {isAr ? "صمّم مسارك الثقافي الشخصي في واحة ليوا" : "Curate Your Personal Liwa Craft Journey"}
+              {isAr ? "خطّط رحلتك الثقافية في واحة ليوا" : "Plan Your Emirati Craft Discovery Trail"}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-sand-light/90">
               {isAr
-                ? "اختر وقتك المتاح وميزانيتك واهتماماتك التراثية ليبني أثر مساراً منظماً يضم ورشاً حقيقية من قاعدة البيانات مع توازن عادل للظهور وربط مباشر بجواز التراث الرقمي."
-                : "Share your available time, budget, and craft interests. Our constrained optimizer builds a curated artisan trail from real catalog records, balances village exposure, and links directly to your Heritage Passport."}
+                ? "حدد وقتك المتاح وميزانيتك والحرف التي تحبها ليقترح عليك أثر مساراً منظماً عبر أجنحة المهرجان التجريبية، مع عرض أبرز الوجهات التراثية الحقيقية الموثقة في الإمارات."
+                : "Share your time, budget, and favorite traditions to build an inviting, step-by-step festival craft itinerary — paired with verified real-world UAE cultural destinations."}
             </p>
           </div>
           <div className="flex flex-col justify-center rounded-2xl border border-white/20 bg-white/10 p-5 text-xs lg:col-span-4">
             <p className="font-bold text-gold-light">
-              {isAr ? "ضوابط الخوارزمية الصارمة" : "Hard Constrained Optimization"}
+              {isAr ? "مصمّم خصيصاً للزوار" : "Designed Around Your Visit"}
             </p>
             <ul className="mt-2 space-y-1.5 text-sand-light/90">
-              <li>• {isAr ? "احترام صارم للوقت والميزانية" : "Strict cumulative time & AED budget caps"}</li>
-              <li>• {isAr ? "منتجات وحرفيون متوفرون فعلياً فقط" : "Only published, available catalog crafts"}</li>
-              <li>• {isAr ? "عدالة ظهور لقرى ليوا (١٥٪ وزن)" : "Fair village exposure weighting (15%)"}</li>
-              <li>• {isAr ? "مرتبط بأختام جواز التراث" : "Integrated with Heritage Passport stamps"}</li>
+              <li>• {isAr ? "يلتزم بوقتك وميزانيتك بالدرهم" : "Stays comfortably within your time & AED budget"}</li>
+              <li>• {isAr ? "يدعم عدالة ظهور الحرفيين الصغار" : "Surfaces smaller workshops alongside popular booths"}</li>
+              <li>• {isAr ? "يرتبط مباشرة بأختام جواز التراث" : "Connects directly to your Heritage Passport"}</li>
+              <li>• {isAr ? "يفصل بين المحطات التجريبية والوجهات الحقيقية" : "Separates simulated festival stops from verified venues"}</li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* Verified Real-World UAE Heritage Destinations Strip (Zero Invented Hours/Coordinates) */}
+      <section className="mt-6 rounded-3xl border border-gold/50 bg-white p-5 shadow-card sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-palm">
+            <ShieldCheck className="h-4 w-4 text-gold" />
+            <span>
+              {isAr ? "وجهات تراثية إماراتية حقيقية موثّقة" : "VERIFIED REAL-WORLD UAE CULTURAL DESTINATIONS"}
+            </span>
+          </div>
+          <span className="text-[11px] text-charcoal-muted">
+            {isAr
+              ? "مواقع حقيقية موثقة — تحقق من أوقات الزيارة على مواقعها الرسمية"
+              : "Documented public venues — verify visiting hours on official sites"}
+          </span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              slug: "house-of-artisans-qasr-al-hosn",
+              en: "House of Artisans — Qasr Al Hosn",
+              ar: "بيت الحرفيين — قصر الحصن",
+              loc_en: "Abu Dhabi · Al Sadu, Khoos & Talli",
+              loc_ar: "أبوظبي · السدو والخوص والتلي",
+            },
+            {
+              slug: "liwa-dates-factory-al-dhafra",
+              en: "Liwa Dates",
+              ar: "تمور ليوا",
+              loc_en: "Liwa / Al Dhafra · Oasis Date Heritage",
+              loc_ar: "ليوا والظفرة · تراث نخيل الواحة",
+            },
+            {
+              slug: "al-ghadeer-uae-crafts-abu-dhabi",
+              en: "Al Ghadeer UAE Crafts",
+              ar: "الغدير للحرف الإماراتية",
+              loc_en: "Abu Dhabi · Women's Heritage Crafts",
+              loc_ar: "أبوظبي · حرف التراث الإماراتي",
+            },
+            {
+              slug: "irthi-contemporary-crafts-council",
+              en: "Irthi Contemporary Crafts Council",
+              ar: "مجلس إرثي للحرف المعاصرة",
+              loc_en: "Sharjah / UAE · Contemporary Talli & Safeefah",
+              loc_ar: "الشارقة · التلي والسفافة المعاصرة",
+            },
+          ].map((dest) => (
+            <Link
+              key={dest.slug}
+              href={`/${locale}/artisans/${dest.slug}`}
+              className="group flex min-w-0 flex-col justify-between rounded-2xl border border-sand/80 bg-ivory p-4 transition-colors hover:border-palm"
+            >
+              <div>
+                <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-palm">
+                  <Landmark className="h-3 w-3 text-gold" />
+                  <span>{isAr ? "وجهة موثقة" : "Verified Venue"}</span>
+                </p>
+                <h2 className="mt-1 font-serif text-sm font-bold text-charcoal group-hover:text-palm">
+                  {isAr ? dest.ar : dest.en}
+                </h2>
+                <p className="mt-0.5 text-[11px] text-charcoal-muted">{isAr ? dest.loc_ar : dest.loc_en}</p>
+              </div>
+              <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-palm">
+                <span>{isAr ? "عرض الملف والمنتجات" : "View profile & catalog"}</span>
+                <ExternalLink className="h-3 w-3" />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -305,19 +380,9 @@ export default function AtharJourneyPage({ params }: { params: { locale: string 
           </div>
         </div>
 
-        {/* Accessibility & Pace */}
+        {/* Pace & Demo Planning Preferences */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-sand/60 pt-5">
           <div className="flex flex-wrap gap-4 text-xs">
-            <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-charcoal">
-              <input
-                type="checkbox"
-                checked={stepFree}
-                onChange={(e) => setStepFree(e.target.checked)}
-                className="h-4 w-4 accent-palm"
-              />
-              <Accessibility className="h-4 w-4 text-palm" />
-              <span>{isAr ? "مسار ميسّر بدون درجات (افتراضي)" : "Step-free accessible route preference"}</span>
-            </label>
             <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-charcoal">
               <input
                 type="checkbox"
@@ -325,7 +390,11 @@ export default function AtharJourneyPage({ params }: { params: { locale: string 
                 onChange={(e) => setRelaxedPace(e.target.checked)}
                 className="h-4 w-4 accent-palm"
               />
-              <span>{isAr ? "وتيرة مريحة (٢٢ دقيقة لكل ورشة)" : "Relaxed family pace (22 min/stop)"}</span>
+              <span>
+                {isAr
+                  ? "وتيرة استكشاف مريحة (افتراضية: ٢٢ دقيقة لكل جناح تجريبي)"
+                  : "Relaxed exploration pace (demo assumption: 22 min/stop)"}
+              </span>
             </label>
           </div>
 
@@ -339,11 +408,11 @@ export default function AtharJourneyPage({ params }: { params: { locale: string 
             <span>
               {loading
                 ? isAr
-                  ? "جارٍ تحسين المسار..."
-                  : "Optimizing Journey..."
+                  ? "جارٍ إعداد مسارك..."
+                  : "Building Your Trail..."
                 : isAr
-                  ? "إنشاء رحلتي الثقافية"
-                  : "Generate Cultural Journey"}
+                  ? "إنشاء رحلتي التجريبية"
+                  : "Build Simulated Festival Trail"}
             </span>
           </button>
         </div>

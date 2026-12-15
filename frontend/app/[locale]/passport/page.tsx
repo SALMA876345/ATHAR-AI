@@ -20,7 +20,8 @@ export default function PassportPage({ params }: { params: { locale: string } })
 
   const loadData = useCallback(async () => {
     if (authLoading) return;
-    const arts = await apiFetch<Artisan[]>("/artisans").catch(() => []);
+    // Only show simulated demo festival booths (or consenting participating artisans) in the booth QR simulator
+    const arts = await apiFetch<Artisan[]>("/artisans?catalog_mode=demo").catch(() => []);
     setArtisans(arts);
     if (user) {
       const p = await apiFetch<HeritagePassport>("/passport/me").catch(() => null);
@@ -84,42 +85,55 @@ export default function PassportPage({ params }: { params: { locale: string } })
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Passport Cover Header */}
-      <div className="overflow-hidden rounded-3xl border border-gold/60 bg-palm text-ivory shadow-soft">
+      {/* Luxury Emirati Heritage Passport Booklet Cover */}
+      <div className="relative overflow-hidden rounded-3xl border-2 border-gold/70 bg-gradient-to-br from-palm via-[#1C4433] to-[#132E22] text-ivory shadow-soft">
         <div className="liwa-pattern-strip h-2 w-full" />
-        <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-12">
+        <div className="pointer-events-none absolute inset-4 rounded-2xl border border-gold/25" />
+        <div className="relative z-10 grid gap-6 p-6 sm:p-9 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-gold-light">
-              <Award className="h-3.5 w-3.5" />
-              {isAr ? "جواز التراث الرقمي لواحة ليوا" : "DIGITAL HERITAGE PASSPORT"}
-            </span>
-            <h1 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
-              {isAr ? "جواز استكشاف حرفيي ليوا" : "Liwa Heritage Explorer Passport"}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-white/10 px-3 py-1 text-xs font-semibold text-gold-light">
+                <Award className="h-3.5 w-3.5" />
+                {isAr ? "جواز التراث الرقمي لواحة ليوا" : "DIGITAL HERITAGE PASSPORT"}
+              </span>
+              <span className="rounded-full bg-charcoal/60 px-3 py-1 text-[11px] font-medium text-sand-light">
+                {isAr
+                  ? "أختام مهرجان تجريبية · ٠ موقع مشارك حي حالياً"
+                  : "Simulated Festival Stamps · 0 Live Participating Locations Yet"}
+              </span>
+            </div>
+            <h1 className="mt-3.5 font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+              {isAr ? "جواز استكشاف تراث ليوا" : "Liwa Heritage Explorer Passport"}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-sand-light/90">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-sand-light/90">
               {isAr
-                ? "امسح رموز QR لدى أجنحة الحرفيين في المهرجان لجمع أختام القرى والاحتفاظ برابط مباشر لمتاجرهم طوال العام."
-                : "Scan artisan booth QR codes during the festival to collect village craft stamps and keep permanent links to their storefronts year-round."}
+                ? "امسح رموز QR لدى أجنحة المهرجان لجمع أختام القرى والاحتفاظ برابط دائم لكل حرفي طوال العام. تُميّز المنصة بوضوح بين أختام العرض التجريبي والمواقع الحية عند انضمام الحرفيين."
+                : "Collect digital craft stamps via booth QR codes to keep permanent links to artisans long after the festival ends. Simulated demonstration stamps are clearly distinguished from live participating venues."}
             </p>
           </div>
 
-          <div className="flex flex-col justify-center rounded-2xl border border-white/20 bg-white/10 p-5 lg:col-span-4">
+          <div className="flex flex-col justify-center rounded-2xl border border-gold/40 bg-black/20 p-5 backdrop-blur-sm lg:col-span-4">
             {user && passport ? (
               <>
-                <p className="text-xs uppercase tracking-wider text-gold-light">
-                  {isAr ? "رقم الجواز" : "PASSPORT ID"}
-                </p>
-                <p className="mt-1 font-mono text-lg font-bold">{passport.passport_code}</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-gold-light">
+                    {isAr ? "رقم الجواز الرقمي" : "PASSPORT NUMBER"}
+                  </p>
+                  <span className="rounded-md bg-gold/20 px-2 py-0.5 text-[10px] font-bold text-gold-light">
+                    {isAr ? "نشط" : "ACTIVE"}
+                  </span>
+                </div>
+                <p className="mt-1 font-mono text-xl font-bold tracking-wider text-ivory">{passport.passport_code}</p>
                 <div className="mt-4">
                   <div className="flex justify-between text-xs">
-                    <span>{isAr ? "تقدم الاستكشاف" : "Discovery Progress"}</span>
-                    <span>
+                    <span className="text-sand-light">{isAr ? "أختام الاستكشاف" : "Passport Stamps"}</span>
+                    <span className="font-semibold text-gold-light">
                       {passport.stamps_count} / {passport.total_artisans_available} ({passport.progress_percent}%)
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-white/20">
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
                     <div
-                      className="h-full rounded-full bg-gold transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-gold to-gold-light transition-all duration-500"
                       style={{ width: `${Math.max(passport.progress_percent, 4)}%` }}
                     />
                   </div>
@@ -291,15 +305,19 @@ export default function PassportPage({ params }: { params: { locale: string } })
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {(passport?.stamps || []).map((st) => (
-                <div key={st.id} className="heritage-card flex flex-col justify-between p-5">
+                <div
+                  key={st.id}
+                  className="heritage-card relative flex flex-col justify-between overflow-hidden border-gold/50 p-5"
+                >
+                  <div className="pointer-events-none absolute -top-4 h-20 w-20 rounded-full border-2 border-dashed border-gold/30 ltr:-right-4 rtl:-left-4" />
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-gold/25 px-2.5 py-0.5 text-[11px] font-bold text-charcoal">
-                        <Award className="h-3.5 w-3.5 text-palm" />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-palm/10 px-2.5 py-0.5 text-[11px] font-bold text-palm">
+                        <Award className="h-3.5 w-3.5 text-gold" />
                         {st.village}
                       </span>
-                      <span className="text-[11px] text-charcoal-muted">
-                        {new Date(st.collected_at).toLocaleDateString()}
+                      <span className="rounded-full bg-charcoal/80 px-2 py-0.5 text-[10px] font-medium text-ivory">
+                        {isAr ? "ختم تجريبي" : "Simulated Demo Stamp"}
                       </span>
                     </div>
                     <h3 className="mt-3 font-serif text-lg font-bold text-charcoal">
@@ -310,7 +328,8 @@ export default function PassportPage({ params }: { params: { locale: string } })
                     </p>
                     <p className="mt-2 inline-flex items-center gap-1 text-[11px] text-charcoal-muted">
                       <MapPin className="h-3 w-3 text-palm" />
-                      {localizedField(locale, st.stamp_title_en, st.stamp_title_ar)}
+                      {localizedField(locale, st.stamp_title_en, st.stamp_title_ar)} ·{" "}
+                      {new Date(st.collected_at).toLocaleDateString()}
                     </p>
                   </div>
                   <Link

@@ -15,11 +15,12 @@ import {
   Package,
   ShieldCheck,
 } from "lucide-react";
-import { apiFetch, CulturalStory, getSessionId, Product, resolveMediaUrl } from "@/lib/api";
+import { apiFetch, CulturalStory, getSessionId, Product } from "@/lib/api";
 import { categoryLabel, getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth-context";
 import { InquiryModal } from "@/components/marketplace/InquiryModal";
 import { ProductCard } from "@/components/marketplace/ProductCard";
+import { isOfficialPhotoPlaceholder, ProductVisual } from "@/components/marketplace/ProductVisual";
 
 export default function ProductDetailPage({
   params,
@@ -128,13 +129,19 @@ export default function ProductDetailPage({
       <div className="mt-6 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-3xl border border-sand bg-white p-2 shadow-soft">
-            <img
-              src={resolveMediaUrl(product.image_url)}
-              alt={title}
-              className="aspect-[4/3] w-full rounded-2xl object-cover"
-            />
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl">
+              <ProductVisual
+                imageUrl={product.image_url}
+                title={title}
+                category={product.category}
+                sellerName={artisanName}
+                locale={locale}
+                variant="detail"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
-          {product.image_is_representative && (
+          {product.image_is_representative && !isOfficialPhotoPlaceholder(product.image_url) && (
             <div className="mt-3 flex items-start gap-2 rounded-xl border border-sand/80 bg-white px-3.5 py-2.5 text-[11px] text-charcoal-muted">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-palm" />
               <span>

@@ -18,6 +18,7 @@ import {
 import { apiFetch, Artisan, CatalogSummary, CulturalStory, Product, resolveMediaUrl } from "@/lib/api";
 import { getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 import { ProductCard } from "@/components/marketplace/ProductCard";
+import { SellerEmblem } from "@/components/marketplace/SellerEmblem";
 
 export default function HomePage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
@@ -306,10 +307,13 @@ export default function HomePage({ params }: { params: { locale: string } }) {
               className="heritage-card group flex min-w-0 flex-col p-5"
             >
               <div className="flex items-center gap-3">
-                <img
-                  src={resolveMediaUrl(art.avatar_url)}
-                  alt={localizedField(locale, art.business_name_en, art.business_name_ar)}
-                  className="h-14 w-14 shrink-0 rounded-xl border border-sand object-cover"
+                <SellerEmblem
+                  avatarUrl={art.avatar_url}
+                  name={localizedField(locale, art.business_name_en, art.business_name_ar)}
+                  region={art.region || art.village}
+                  isPublicVerified={art.listing_type === "source_verified_public"}
+                  locale={locale}
+                  size="avatar"
                 />
                 <div className="min-w-0">
                   <h3 className="truncate font-serif text-base font-bold text-charcoal group-hover:text-palm">

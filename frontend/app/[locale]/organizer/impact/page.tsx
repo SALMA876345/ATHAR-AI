@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, BarChart3, Calculator, Info, Sliders, TrendingUp } from "lucide-react";
+import { AlertTriangle, BarChart3, Calculator, Eye, HeartHandshake, Info, Landmark, MessageSquare, Repeat, Sliders, TrendingUp } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Locale, normalizeLocale } from "@/lib/i18n";
 
@@ -202,6 +202,76 @@ export default function AtharImpactSimulatorPage({ params }: { params: { locale:
           {error}
         </div>
       )}
+
+      {/* Non-Technical Judge Executive Summary: 5 Community Continuity Pillars */}
+      <section className="mt-6 rounded-3xl border border-gold/50 bg-white p-5 shadow-card sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-palm">
+            {isAr
+              ? "كيف تحوّل الاستمرارية الرقمية الزيارات الموسمية إلى قيمة مجتمعية؟"
+              : "HOW DIGITAL CONTINUITY SUPPORTS LOCAL COMMUNITIES (ILLUSTRATIVE MODEL)"}
+          </p>
+          <span className="rounded-full bg-ivory px-3 py-0.5 text-[11px] font-semibold text-charcoal-muted ring-1 ring-sand">
+            {isAr ? "توقعات افتراضية — ليست إيرادات فعلية" : "Hypothetical Model — Not Actual Revenue"}
+          </span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            {
+              icon: Eye,
+              title: isAr ? "ظهور مستدام للحرفيين" : "Sustained Artisan Visibility",
+              value: sim ? Math.round(sim.scenario_b_athar_continuity.discoveries).toLocaleString("en-US") : "—",
+              desc: isAr
+                ? "اكتشافات رقمية تستمر بعد إغلاق المهرجان"
+                : "Digital discoveries extending beyond festival week",
+            },
+            {
+              icon: Repeat,
+              title: isAr ? "الزوار العائدون" : "Returning Visitors",
+              value: sim ? `+${Math.round(sim.incremental_opportunity.additional_repeat_visits).toLocaleString("en-US")}` : "—",
+              desc: isAr
+                ? "عودة المتسوقين عبر جواز التراث والمحفوظات"
+                : "Re-engaged visitors returning via Heritage Passport",
+            },
+            {
+              icon: MessageSquare,
+              title: isAr ? "استفسارات ما بعد المهرجان" : "Post-Festival Inquiries",
+              value: sim ? `+${Math.round(sim.incremental_opportunity.additional_purchase_inquiries).toLocaleString("en-US")}` : "—",
+              desc: isAr
+                ? "طلبات تواصل مباشرة بين الزائر والحرفي"
+                : "Direct buyer-to-artisan product inquiries year-round",
+            },
+            {
+              icon: Landmark,
+              title: isAr ? "صون التراث الحي" : "Cultural Preservation",
+              value: isAr ? "١٥ فئة" : "15 Crafts",
+              desc: isAr
+                ? "توثيق ثنائي اللغة للسدو والخوص والتلي والتمور"
+                : "Bilingual documentation of Sadu, Khoos, Talli & dates",
+            },
+            {
+              icon: HeartHandshake,
+              title: isAr ? "فرص اقتصادية محتملة" : "Potential Opportunities",
+              value: sim ? fmtAed(sim.incremental_opportunity.additional_hypothetical_value_aed) : "—",
+              desc: isAr
+                ? "قيمة اقتصادية افتراضية إضافية (ليست مبيعات فعلية)"
+                : "Illustrative incremental value (hypothetical only)",
+            },
+          ].map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div key={pillar.title} className="flex min-w-0 flex-col rounded-2xl border border-sand/70 bg-ivory p-4">
+                <div className="flex items-center gap-2 text-palm">
+                  <Icon className="h-4 w-4 shrink-0 text-gold" />
+                  <span className="truncate text-[11px] font-bold">{pillar.title}</span>
+                </div>
+                <p className="mt-2 font-serif text-xl font-bold text-charcoal">{pillar.value}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-charcoal-muted">{pillar.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Presets Row */}
       <div className="mt-6 grid gap-3 sm:grid-cols-3">

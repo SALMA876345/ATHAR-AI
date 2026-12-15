@@ -75,6 +75,8 @@ def run_validation() -> dict:
                     errors.append(f"Verified product {p.slug} missing image_license")
                 if p.price_aed is not None and p.price_aed <= 0:
                     errors.append(f"Verified product {p.slug} has non-positive price {p.price_aed}")
+                if p.image_url in {"/images/crafts/palm-weaving.png", "/images/crafts/baskets.png"}:
+                    errors.append(f"Verified product {p.slug} must not display AI-generated imagery ({p.image_url})")
                 if not p.image_is_representative:
                     warnings.append(f"Verified product {p.slug} not marked image_is_representative")
 

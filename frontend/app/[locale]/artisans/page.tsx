@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, MapPin, QrCode, Search, ShieldCheck } from "lucide-react";
-import { apiFetch, Artisan, resolveMediaUrl } from "@/lib/api";
+import { apiFetch, Artisan } from "@/lib/api";
 import { getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
+import { SellerEmblem } from "@/components/marketplace/SellerEmblem";
 
 export default function ArtisansDirectoryPage({ params }: { params: { locale: string } }) {
   const locale: Locale = normalizeLocale(params.locale);
@@ -93,10 +94,13 @@ export default function ArtisansDirectoryPage({ params }: { params: { locale: st
                 className="heritage-card group flex h-full flex-col overflow-hidden"
               >
                 <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-ivory">
-                  <img
-                    src={resolveMediaUrl(art.avatar_url)}
-                    alt={localizedField(locale, art.business_name_en, art.business_name_ar)}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  <SellerEmblem
+                    avatarUrl={art.avatar_url}
+                    name={localizedField(locale, art.business_name_en, art.business_name_ar)}
+                    region={art.region || art.village}
+                    isPublicVerified={isPub}
+                    locale={locale}
+                    size="banner"
                   />
                   {isPub ? (
                     <span className="absolute top-3 inline-flex items-center gap-1 rounded-full bg-palm/90 px-2.5 py-0.5 text-[10px] font-semibold text-ivory backdrop-blur-sm ltr:right-3 rtl:left-3">

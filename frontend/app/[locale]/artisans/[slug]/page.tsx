@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, ExternalLink, Heart, MapPin, MessageSquare, QrCode, ShieldCheck, Sparkles } from "lucide-react";
-import { apiFetch, Artisan, getSessionId, Product } from "@/lib/api";
+import { Award, BookOpen, CheckCircle2, ExternalLink, Heart, MapPin, MessageSquare, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { apiFetch, Artisan, CulturalStory, getSessionId, Product } from "@/lib/api";
 import { getDictionary, Locale, localizedField, normalizeLocale } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth-context";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { InquiryModal } from "@/components/marketplace/InquiryModal";
+import { SellerEmblem } from "@/components/marketplace/SellerEmblem";
 
 interface ArtisanDetailPayload {
   artisan: Artisan;
@@ -26,6 +27,7 @@ export default function ArtisanStorefrontPage({
   const { user, setOpenAuthModal } = useAuth();
 
   const [data, setData] = useState<ArtisanDetailPayload | null>(null);
+  const [stories, setStories] = useState<CulturalStory[]>([]);
   const [qrSvg, setQrSvg] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [savedArtisan, setSavedArtisan] = useState(false);
@@ -45,8 +47,16 @@ export default function ArtisanStorefrontPage({
     )
       .then(async (res) => {
         setData(res);
-        const qrRes = await apiFetch<{ svg: string }>(`/artisans/${res.artisan.id}/qr`).catch(() => ({ svg: "" }));
-        setQrSvg(qrRes.svg);
+        if (res.artisan.listing_type !== "source_verified_public" || res.artisan.is_participating_seller) {
+          const qrRes = await apiFetch<{ svg: string }>(`/artisans/${res.artisan.id}/qr`).catch(() => ({ svg: "" }));
+          setQrSvg(qrRes.svg);
+        }
+        const firstCat = res.products?.[0]?.category;
+        if (firstCat) {
+          apiFetch<CulturalStory[]>(`/cultural-stories?craft_key=${encodeURIComponent(firstCat)}`)
+            .then(setStories)
+            .catch(() => setStories([]));
+        }
       })
       .catch(() => setData(null))
       .finally(() => setLoading(false));
@@ -138,13 +148,34 @@ export default function ArtisanStorefrontPage({
             ) : null}
           </div>
 
-          <h1 className="mt-3 font-serif text-3xl font-bold text-charcoal sm:text-4xl">{name}</h1>
-          <p className="mt-3 text-sm leading-relaxed text-charcoal">{bio}</p>
+          <div className="mt-4 flex items-center gap-4">
+            <SellerEmblem
+              avatarUrl={artisan.avatar_url}
+              name={name}
+              region={artisan.region || artisan.village}
+              isPublicVerified={isSourceVerified}
+              locale={locale}
+              size="avatar"
+            />
+            <div className="min-w-0">
+              <h1 className="font-serif text-3xl font-bold text-charcoal sm:text-4xl">{name}</h1>
+              <p className="mt-0.5 text-xs font-medium text-charcoal-muted">
+                {locale === "ar" ? artisan.business_name_en : artisan.business_name_ar}
+              </p>
+            </div>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-charcoal">{bio}</p>
 
           {story && (
             <div className="mt-4 rounded-2xl border border-gold/40 bg-ivory p-4">
               <p className="text-xs font-bold text-palm">
-                {isAr ? "حكاية الحرفة في الواحة" : "Liwa Craft Heritage Story"}
+                {isSourceVerified
+                  ? isAr
+                    ? "نبذة ثقافية ومؤسسية موثقة"
+                    : "Documented Heritage Background"
+                  : isAr
+                    ? "حكاية الحرفة في الواحة"
+                    : "Liwa Craft Heritage Story"}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">{story}</p>
             </div>
@@ -171,10 +202,12 @@ export default function ArtisanStorefrontPage({
                 <span>{isAr ? "استفسار طلب بعد المهرجان" : "Post-Festival Inquiry"}</span>
               </button>
             )}
-            <button onClick={handleCollectStamp} className="btn-terracotta">
-              <Award className="h-4 w-4" />
-              <span>{isAr ? "جمع ختم جواز التراث" : "Collect Passport Stamp"}</span>
-            </button>
+            {canInquireDirectly && (
+              <button onClick={handleCollectStamp} className="btn-terracotta">
+                <Award className="h-4 w-4" />
+                <span>{isAr ? "جمع ختم جواز التراث" : "Collect Passport Stamp"}</span>
+              </button>
+            )}
           </div>
 
           {stampMsg && (
@@ -188,30 +221,105 @@ export default function ArtisanStorefrontPage({
           )}
         </div>
 
-        {/* Functional QR Code Card */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-sand bg-ivory p-5 text-center lg:col-span-4">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-palm">
-            <QrCode className="h-4 w-4" />
-            <span>{isAr ? "بطاقة QR لجواز التراث" : "Heritage Passport QR"}</span>
-          </div>
-          {qrSvg ? (
-            <div
-              className="mt-3 flex h-44 w-44 items-center justify-center rounded-2xl border border-sand bg-white p-2.5 shadow-sm [&>svg]:h-full [&>svg]:w-full"
-              dangerouslySetInnerHTML={{ __html: qrSvg }}
-            />
-          ) : (
-            <div className="mt-3 flex h-44 w-44 items-center justify-center rounded-2xl bg-white text-xs text-charcoal-muted">
-              QR
+        {/* Source Provenance Card (Public Verified) OR Functional Booth QR Card (Participating / Demo) */}
+        {!canInquireDirectly ? (
+          <div className="flex flex-col justify-between rounded-2xl border border-gold/50 bg-ivory p-5 lg:col-span-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-palm">
+                <ShieldCheck className="h-4 w-4 text-gold" />
+                <span>{isAr ? "بطاقة توثيق المصدر العام" : "Public Source Verification"}</span>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-charcoal">
+                {isAr
+                  ? "تم توثيق هذه الجهة من موقعها العام المتاح لدعم الاكتشاف الثقافي في الإمارات. لا تدّعي منصة أثر وجود شراكة تجارية معها ولا تستقبل طلبات شراء نيابة عنها."
+                  : "Documented from public UAE business records to support authentic cultural discovery. ATHAR AI does not claim a commercial partnership and routes all inquiries directly to the official seller."}
+              </p>
+              <dl className="mt-4 space-y-2 border-t border-sand/70 pt-3 text-xs">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-charcoal-muted">{isAr ? "الحالة" : "Status"}</dt>
+                  <dd className="font-semibold text-palm">{isAr ? "موثق من مصدر عام" : "Source-Verified Public"}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-charcoal-muted">{isAr ? "المنطقة" : "Region"}</dt>
+                  <dd className="font-semibold text-charcoal">{artisan.region || artisan.village}</dd>
+                </div>
+                {artisan.verified_at && (
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-charcoal-muted">{isAr ? "تاريخ التحقق" : "Verified Date"}</dt>
+                    <dd className="font-mono font-semibold text-charcoal">{artisan.verified_at}</dd>
+                  </div>
+                )}
+              </dl>
             </div>
-          )}
-          <p className="mt-3 font-mono text-sm font-bold tracking-wider text-charcoal">{qr.short_code}</p>
-          <p className="mt-1 text-[11px] text-charcoal-muted">
-            {isAr
-              ? "امسح الرمز في المهرجان أو أدخله في صفحة جواز التراث للعودة لهذا المتجر لاحقاً."
-              : "Scan at the booth or enter this short code in Heritage Passport to keep this storefront."}
-          </p>
-        </div>
+            {artisan.source_url && (
+              <a
+                href={artisan.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary mt-5 w-full !py-2.5 !text-xs"
+              >
+                <span>{isAr ? "فتح الموقع الرسمي" : "Visit Official Website"}</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-sand bg-ivory p-5 text-center lg:col-span-4">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-palm">
+              <QrCode className="h-4 w-4" />
+              <span>{isAr ? "بطاقة QR لجواز التراث" : "Heritage Passport QR"}</span>
+            </div>
+            {qrSvg ? (
+              <div
+                className="mt-3 flex h-44 w-44 items-center justify-center rounded-2xl border border-sand bg-white p-2.5 shadow-sm [&>svg]:h-full [&>svg]:w-full"
+                dangerouslySetInnerHTML={{ __html: qrSvg }}
+              />
+            ) : (
+              <div className="mt-3 flex h-44 w-44 items-center justify-center rounded-2xl bg-white text-xs text-charcoal-muted">
+                QR
+              </div>
+            )}
+            <p className="mt-3 font-mono text-sm font-bold tracking-wider text-charcoal">{qr.short_code}</p>
+            <p className="mt-1 text-[11px] text-charcoal-muted">
+              {isAr
+                ? "امسح الرمز في المهرجان أو أدخله في صفحة جواز التراث للعودة لهذا المتجر لاحقاً."
+                : "Scan at the demo booth or enter this short code in Heritage Passport to keep this storefront."}
+            </p>
+          </div>
+        )}
       </div>
+
+      {/* Cultural Craft Context (Strictly Separated from Business Claims) */}
+      {stories.length > 0 && (
+        <section className="mt-8 rounded-3xl border border-gold/40 bg-white p-6 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-palm">
+              <BookOpen className="h-4 w-4 text-gold" />
+              <span>{isAr ? "السياق الثقافي للحرفة الإماراتية" : "EMIRATI CRAFT TRADITION CONTEXT"}</span>
+            </span>
+            {stories[0].source_url && (
+              <a
+                href={stories[0].source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-palm hover:underline"
+              >
+                <span>{stories[0].source_name}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+          <h2 className="mt-2 font-serif text-xl font-bold text-charcoal">
+            {localizedField(locale, stories[0].title_en, stories[0].title_ar)}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-charcoal-muted">
+            {localizedField(locale, stories[0].story_en, stories[0].story_ar)}
+          </p>
+          <p className="mt-2 text-[11px] text-charcoal-muted">
+            {localizedField(locale, stories[0].heritage_context_en, stories[0].heritage_context_ar)}
+          </p>
+        </section>
+      )}
 
       {/* Storefront Catalog */}
       <div className="mt-12">
