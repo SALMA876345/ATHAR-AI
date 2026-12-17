@@ -207,3 +207,10 @@ All Tatweer Hackathon submission materials are organized in [`competition_submis
 4. **No Real Financial Transactions:** Purchase inquiries intentionally model structured post-festival intent rather than live payment processing or automated external messaging.
 5. **Hypothetical Impact Projections vs. Real Outcomes:** The ATHAR Impact simulator models transparent scenario assumptions and never claims proven commercial revenue growth.
 6. **Single-Node Local MVP & Quick Tunnel:** Default SQLite storage and temporary `*.trycloudflare.com` quick-tunnel URLs are designed for hackathon evaluation and remote testing; production deployment would migrate to PostgreSQL, Redis rate limiting, and a permanent Cloudflare Named Tunnel / custom domain.
+
+---
+
+## 11. Contributors
+
+- **SALMA876345** ([@SALMA876345](https://github.com/SALMA876345)) - Repository owner
+- **Hamza Alqaruoti** ([@HamzaOsama1994](https://github.com/HamzaOsama1994)) - Contributor
