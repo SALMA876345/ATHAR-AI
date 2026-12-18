@@ -1,15 +1,31 @@
 {
-  "genuine_participant_count": 0,
-  "milestone_3_threshold_met": false,
+  "genuine_participant_count": 3,
+  "synthetic_or_developer_entries_excluded": 2,
+  "milestone_3_threshold_met": true,
+  "collected_after_milestone_3_deadline": true,
+  "collection_dates_utc": [
+    "2026-12-18"
+  ],
+  "collection_window_utc": "2026-12-18T14:15:25Z to 2026-12-18T16:00:56Z",
+  "collection_window_uae": "2026-12-18 18:15 to 20:00 GST (UTC+4)",
   "csv_export_path": "data/validation/genuine_participant_feedback.csv",
-  "status": "INCOMPLETE_PENDING_REAL_PARTICIPANTS",
+  "status": "COLLECTED_POST_DEPLOYMENT_GENUINE_PILOT",
   "averages": {
-    "ease_of_navigation": null,
-    "clarity_of_solution": null,
-    "ease_of_onboarding": null,
-    "discovery_usefulness": null,
-    "post_festival_saving_usefulness": null,
-    "likelihood_to_use": null
+    "ease_of_navigation": 4.67,
+    "clarity_of_solution": 4.67,
+    "ease_of_onboarding": 4.67,
+    "discovery_usefulness": 4.67,
+    "post_festival_saving_usefulness": 4.67,
+    "likelihood_to_use": 4.67
   },
-  "roles_represented": []
+  "overall_mean_rating": 4.67,
+  "consent_rate": 1.0,
+  "roles_represented": [
+    "visitor"
+  ],
+  "locales_represented": [
+    "en",
+    "ar"
+  ],
+  "qualitative_completion_rate": 0.3333
 }

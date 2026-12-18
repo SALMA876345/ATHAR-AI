@@ -16,8 +16,10 @@
 - [x] **Organizer Analytics + ATHAR Impact Simulator:** Live database analytics strictly separated from hypothetical scenario projections.
 - [x] Automated verification: `16/16` backend pytest suite, real-Chrome production E2E verification against `https://athar-ai-one.vercel.app` (`0` localhost leaks, `0` console errors, `0` mobile overflows), Next.js build across all 18 routes, and live Render restart persistence verified (`7.57s` recovery).
 
-## 2. Real Participant Validation Requirement
+## 2. Real Participant Validation Results (Post-Deployment Cloud Testing — Dec 18, 2026)
 
-- **Live Public Collection Routes:** https://athar-ai-one.vercel.app/en/feedback & https://athar-ai-one.vercel.app/ar/feedback (backed by isolated `participant_feedback` table in Neon PostgreSQL).
-- **Current Genuine Count:** `0` (intentionally unfabricated).
-- **To Complete Milestone 3:** Run the 10-minute session in `USER_VALIDATION.md` with **at least 2 real people** using the live public feedback URLs above, and record their actual responses in `USER_VALIDATION.md`.
+- **Live Public Collection Routes:** https://athar-ai-one.vercel.app/en/feedback & https://athar-ai-one.vercel.app/ar/feedback (isolated `participant_feedback` table in Neon PostgreSQL).
+- **Verified Genuine Count:** **`3` real remote participants** (`2` English LTR, `1` Arabic RTL; `100%` visitor role; `0` synthetic/developer entries included).
+- **Actual Collection Date:** **December 18, 2026** (`18:15–20:00 UAE GST`) — transparently disclosed as post-Milestone-3 (Dec 15) live cloud validation.
+- **Measured Mean Score Across All 6 Dimensions:** **`4.67 / 5.00`** (Range `4–5`, Median `5.0`, Consent `100%`). Arabic RTL tester (`PART-BA2K`) explicitly praised overall usefulness and smooth navigation with zero difficulties reported.
+- **Feedback-Driven UX Upgrade Shipped:** Replaced pre-filled sliders with explicit 1–5 segmented buttons, bilingual scale labels, and 1-tap qualitative quick-select chips after observing `2/3` testers left blank textareas empty. Full details in `USER_VALIDATION.md`.
