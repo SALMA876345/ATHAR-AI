@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
-const BACKEND_INTERNAL_ORIGIN = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
+const BACKEND_INTERNAL_ORIGIN = (process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 const nextConfig = {
   images: {

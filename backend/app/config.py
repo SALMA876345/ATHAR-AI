@@ -49,6 +49,20 @@ class Settings(BaseSettings):
     rate_limit_requests_per_minute: int = 600
     public_testing_mode: bool = False
 
+    # Optional Cloudinary Free persistent media storage (no credit card required)
+    cloudinary_cloud_name: str = ""
+    cloudinary_api_key: str = ""
+    cloudinary_api_secret: str = ""
+    cloudinary_folder: str = "athar-ai"
+
+    @property
+    def cloudinary_enabled(self) -> bool:
+        return bool(
+            self.cloudinary_cloud_name.strip()
+            and self.cloudinary_api_key.strip()
+            and self.cloudinary_api_secret.strip()
+        )
+
     @property
     def is_public_testing(self) -> bool:
         env_flag = os.getenv("ATHAR_PUBLIC_TESTING_MODE", "").strip().lower()

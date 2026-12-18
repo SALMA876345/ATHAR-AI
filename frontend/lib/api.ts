@@ -47,6 +47,11 @@ export class ApiError extends Error {
   }
 }
 
+function emitBackendWakeState(waking: boolean): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("athar:backend-wake", { detail: { waking } }));
+}
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit & { token?: string | null } = {}
@@ -60,27 +65,73 @@ export async function apiFetch<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-    cache: "no-store",
-  });
+  const method = (options.method || "GET").toUpperCase();
+  const maxAttempts = method === "GET" ? 4 : 2;
+  const retryDelaysMs = [3000, 6000, 10000];
+  let wokeBannerShown = false;
 
-  if (res.status === 204) {
-    return undefined as T;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    let slowTimer: ReturnType<typeof setTimeout> | null = null;
+    if (typeof window !== "undefined") {
+      slowTimer = setTimeout(() => {
+        wokeBannerShown = true;
+        emitBackendWakeState(true);
+      }, 3500);
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        headers,
+        cache: "no-store",
+      });
+      if (slowTimer) clearTimeout(slowTimer);
+
+      // Render Free cold starts can briefly return 502/503/504 while waking up (~30-50s)
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts - 1) {
+        wokeBannerShown = true;
+        emitBackendWakeState(true);
+        await new Promise((r) => setTimeout(r, retryDelaysMs[attempt] ?? 8000));
+        continue;
+      }
+
+      if (wokeBannerShown) {
+        emitBackendWakeState(false);
+      }
+
+      if (res.status === 204) {
+        return undefined as T;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail =
+          typeof data?.detail === "string"
+            ? data.detail
+            : Array.isArray(data?.detail)
+              ? data.detail.map((d: { msg?: string }) => d.msg).join(", ")
+              : `Request failed (${res.status})`;
+        throw new ApiError(detail, res.status);
+      }
+      return data as T;
+    } catch (err) {
+      if (slowTimer) clearTimeout(slowTimer);
+      if (err instanceof ApiError) {
+        if (wokeBannerShown) emitBackendWakeState(false);
+        throw err;
+      }
+      if (attempt < maxAttempts - 1) {
+        wokeBannerShown = true;
+        emitBackendWakeState(true);
+        await new Promise((r) => setTimeout(r, retryDelaysMs[attempt] ?? 8000));
+        continue;
+      }
+      if (wokeBannerShown) emitBackendWakeState(false);
+      throw err;
+    }
   }
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const detail =
-      typeof data?.detail === "string"
-        ? data.detail
-        : Array.isArray(data?.detail)
-          ? data.detail.map((d: { msg?: string }) => d.msg).join(", ")
-          : `Request failed (${res.status})`;
-    throw new ApiError(detail, res.status);
-  }
-  return data as T;
+  throw new ApiError("Service temporarily waking up. Please retry in a moment.", 503);
 }
 
 // --- Shared TypeScript Domain Types ---

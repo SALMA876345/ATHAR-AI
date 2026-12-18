@@ -20,6 +20,7 @@ from app.security.sanitizer import (
     validate_safe_media_url,
 )
 from app.services.analytics.analytics_service import log_analytics_event
+from app.services.media_storage import upload_to_cloudinary_if_configured
 from app.services.passport.qr_service import ensure_artisan_qr
 from app.utils.serializers import CATEGORY_LABELS, make_slug, normalize_arabic, serialize_product
 
@@ -448,7 +449,13 @@ async def upload_media(
         media_kind=media_kind,
     )
     target_path.write_bytes(content)
-    public_url = f"/uploads/{relative_key}"
+    cloudinary_url = upload_to_cloudinary_if_configured(
+        content_bytes=content,
+        filename=file.filename or "upload.png",
+        content_type=file.content_type or "application/octet-stream",
+        media_kind=media_kind,
+    )
+    public_url = cloudinary_url or f"/uploads/{relative_key}"
 
     media = ProductMedia(
         file_url=public_url,

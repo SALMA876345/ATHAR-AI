@@ -1,0 +1,42 @@
+# ATHAR AI | أثر — Zero-Cost No-Credit-Card Render Blueprint (FastAPI Backend)
+# Pairs with:
+#   - Neon Free PostgreSQL (persistent database, no credit card, never expires)
+#   - Vercel Hobby Free (Next.js 14 frontend, no credit card, instant homepage CDN)
+#   - Cloudinary Free (optional persistent dynamic uploads, no credit card)
+
+services:
+  - type: web
+    name: athar-ai-backend
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pip install --no-cache-dir -r backend/requirements.txt
+    startCommand: python backend/scripts/start_render.py
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: APP_ENV
+        value: production
+      - key: ATHAR_PUBLIC_TESTING_MODE
+        value: "true"
+      - key: AI_PROVIDER
+        value: auto
+      - key: RATE_LIMIT_REQUESTS_PER_MINUTE
+        value: "300"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
