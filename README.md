@@ -7,15 +7,19 @@ Built for the **Tatweer Hackathon — Community Track**.
 
 ---
 
-## Live Public Testing Demo (HTTPS)
+## Live Permanent Public Cloud Deployment (AED 0 · No Credit Card)
 
-> **Live Cloudflare Tunnel (Active while host machine is online):**
-> - **English Website (LTR):** https://condo-filter-repository-strategies.trycloudflare.com/en
-> - **Arabic Website (RTL):** https://condo-filter-repository-strategies.trycloudflare.com/ar
-> - **Participant Feedback (English):** https://condo-filter-repository-strategies.trycloudflare.com/en/feedback
-> - **Participant Feedback (Arabic):** https://condo-filter-repository-strategies.trycloudflare.com/ar/feedback
+> **Hosted Independently in the Cloud (Vercel Hobby Free + Render Free + Neon Free PostgreSQL):**
+> - **English Website (LTR):** https://athar-ai-one.vercel.app/en
+> - **Arabic Website (RTL):** https://athar-ai-one.vercel.app/ar
+> - **Source-Verified UAE Marketplace:** https://athar-ai-one.vercel.app/en/marketplace
+> - **AI Heritage Discovery:** https://athar-ai-one.vercel.app/en/discover
+> - **Participant Feedback (English):** https://athar-ai-one.vercel.app/en/feedback
+> - **Participant Feedback (Arabic):** https://athar-ai-one.vercel.app/ar/feedback
+> - **Backend Health (Proxied Same-Origin):** https://athar-ai-one.vercel.app/api/v1/health
 >
-> *Public Testing Mode (`ATHAR_PUBLIC_TESTING_MODE=true`) is active on the public tunnel: privileged demo Artisan/Organizer accounts and `/api/v1/docs` are locked server-side, individual participant feedback comments are redacted from public summary endpoints, and all API/media traffic is proxied same-origin.*
+> *Public Testing Mode (`ATHAR_PUBLIC_TESTING_MODE=true`) is active in production: privileged demo Artisan/Organizer logins, Artisan self-registration, and `/api/v1/docs` are locked server-side (`HTTP 403`/`404`), individual participant feedback comments are redacted from public summary endpoints, and all browser API requests flow same-origin via Vercel to Render + Neon PostgreSQL.*
+> *Note: Render Free may spin down the FastAPI backend after 15 minutes of inactivity; the Vercel homepage loads instantly and displays a bilingual waking notice while the backend recovers (~30–50s cold start; measured live restart recovery: `7.57s`).*
 
 ---
 

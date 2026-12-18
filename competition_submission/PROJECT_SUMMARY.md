@@ -2,7 +2,8 @@
 
 **Track:** Tatweer Hackathon (Edition 2) — Community Track (*Track 2: From Visitors to Opportunity*)  
 **Target Community:** Local artisans and traditional handicraft producers in Liwa Oasis, Al Dhafra, Abu Dhabi, UAE.  
-**Core Thesis:** *ATHAR AI transforms seasonal cultural visits into lasting economic opportunities for local communities.*
+**Core Thesis:** *ATHAR AI transforms seasonal cultural visits into lasting economic opportunities for local communities.*  
+**Live Public Cloud URL:** https://athar-ai-one.vercel.app/en (Arabic RTL: https://athar-ai-one.vercel.app/ar) · **GitHub:** https://github.com/SALMA876345/ATHAR-AI
 
 ---
 

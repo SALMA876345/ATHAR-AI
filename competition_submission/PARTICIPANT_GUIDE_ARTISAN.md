@@ -1,7 +1,8 @@
 # 10-Minute Usability Test Guide — Local Artisan / Small Business Owner
 # دليل اختبار قابلية الاستخدام (١٠ دقائق) — للحرفي أو صاحب المشروع الصغير
 
-**App URL:** `http://127.0.0.1:3000/ar` (Arabic RTL) or `http://127.0.0.1:3000/en` (English)  
+**Live Public App URL:** https://athar-ai-one.vercel.app/ar (Arabic RTL) or https://athar-ai-one.vercel.app/en (English)  
+*(Note: On the public testing deployment, Demo Artisan login is locked for security; use local judge mode `http://127.0.0.1:3000/ar` for interactive Artisan onboarding & studio testing, and submit feedback at https://athar-ai-one.vercel.app/ar/feedback.)*  
 **No personal data required.** Please speak aloud about anything confusing.
 
 ---

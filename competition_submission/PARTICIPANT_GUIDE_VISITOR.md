@@ -1,7 +1,8 @@
 # 10-Minute Usability Test Guide — Potential Festival Visitor
 # دليل اختبار قابلية الاستخدام (١٠ دقائق) — لزائر المهرجان المحتمل
 
-**App URL:** `http://127.0.0.1:3000/en` (English) or `http://127.0.0.1:3000/ar` (Arabic RTL)  
+**Live Public App URL:** https://athar-ai-one.vercel.app/en (English) or https://athar-ai-one.vercel.app/ar (Arabic RTL)  
+*(Local fallback URL: `http://127.0.0.1:3000/en`)*  
 **No personal data required.** Please share honest impressions—including difficulties.
 
 ---
@@ -26,6 +27,6 @@
    - Completed? `[ ] Yes  [ ] With hint  [ ] No` | Time: `___ sec`
 
 4. **Task 4 — Submit Genuine Anonymous Feedback (2 min):**  
-   Open `http://127.0.0.1:3000/en/feedback` (or `/ar/feedback`), select role **Festival Visitor / Resident**, complete the 6 ratings and 3 open questions honestly, and click **Submit**.
+   Open https://athar-ai-one.vercel.app/en/feedback (or https://athar-ai-one.vercel.app/ar/feedback), select role **Festival Visitor / Resident**, complete the 6 ratings and 3 open questions honestly, and click **Submit**.
 
 *After session, run `python backend\scripts\export_participant_validation.py` to export genuine CSV & summary.*

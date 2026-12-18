@@ -45,7 +45,7 @@ async function run() {
     }),
   });
   const fbSummaryBefore = await (await fetch(`${PROD_URL}/api/v1/feedback/summary`)).json();
-  const catalogSummary = await (await fetch(`${PROD_URL}/api/v1/products/catalog-summary`)).json();
+  const catalogSummary = await (await fetch(`${PROD_URL}/api/v1/catalog/summary`)).json();
 
   const report = {
     prod_url: PROD_URL,
