@@ -1,0 +1,481 @@
+{
+  "prod_url": "https://athar-ai-one.vercel.app",
+  "tested_at_utc": "2026-12-18T11:46:14.632Z",
+  "duration_sec": 101.79,
+  "health": {
+    "status": "ok",
+    "service": "athar-ai-backend",
+    "version": "1.0.0",
+    "database": "connected",
+    "ai_provider_active": "local_deterministic_nlp",
+    "ai_execution_mode": "local_deterministic_fallback",
+    "gemini_configured": false,
+    "gemini_model": "gemini-2.5-flash",
+    "ollama_reachable": false,
+    "local_fallback_ready": true,
+    "public_testing_mode": true
+  },
+  "catalog_summary": {
+    "researched_businesses": 12,
+    "consenting_participating_sellers": 0,
+    "demo_workshops": 10,
+    "verified_products": 71,
+    "verified_liwa_al_dhafra_products": 36,
+    "verified_products_with_published_price": 57,
+    "verified_products_price_on_request": 14,
+    "participating_products": 0,
+    "demo_products": 32,
+    "total_published_products": 103,
+    "cultural_stories_count": 7
+  },
+  "verified_products_check": {
+    "count": 71,
+    "verified_businesses_count": 12,
+    "distinct_images_checked": 13,
+    "all_images_http_200": false,
+    "failed_images": [
+      {
+        "image_url": "placeholder://official-seller-photo",
+        "status": 404,
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 7142,
+        "ok": false
+      }
+    ]
+  },
+  "ai_discovery_check": {
+    "en_status": 200,
+    "en_count": 6,
+    "en_max_budget_parsed": 150,
+    "en_budget_violations": 0,
+    "ar_status": 200,
+    "ar_count": 6,
+    "ar_max_budget_parsed": 200,
+    "ar_budget_violations": 0
+  },
+  "auth_and_passport_check": {
+    "probe_email": "qa-final-1797594283197@athar-verify.test",
+    "register_status": 201,
+    "login_status": 200,
+    "passport_code": "ATHAR-LIWA-0027-08C4",
+    "first_stamp_status": 404,
+    "duplicate_stamp_prevented": false
+  },
+  "security_checks": {
+    "https_url": true,
+    "hsts_present": true,
+    "public_testing_mode": true,
+    "docs_404": true,
+    "openapi_404": true,
+    "organizer_analytics_blocked": true,
+    "organizer_demo_login_blocked_403": true,
+    "artisan_demo_login_blocked_403": true,
+    "artisan_self_register_blocked_403": true,
+    "demo_accounts_exposed_roles": [
+      "visitor"
+    ],
+    "feedback_individual_responses_redacted": true
+  },
+  "root_redirect": {
+    "status": 307,
+    "final_url": "https://athar-ai-one.vercel.app/",
+    "ok": false
+  },
+  "routes_summary": {
+    "total_checked": 34,
+    "passed": 34,
+    "failed": []
+  },
+  "routes": [
+    {
+      "route": "/en",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 8299,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 8,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/discover",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 3992,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 5,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/marketplace",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 25797,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 42,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/products/33",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 3400,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 2,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/artisans",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 5264,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/artisans/liwa-dates-factory-al-dhafra",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 12322,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 23,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/journey",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 2143,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/passport",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 2493,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/memory",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 3114,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/favorites",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 742,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/inquiries",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 707,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/artisan/onboarding",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 1337,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 1,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/artisan/dashboard",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 815,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/artisan/products",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 815,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/organizer/dashboard",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 835,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/organizer/impact",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 3457,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/en/feedback",
+      "status": 200,
+      "ok": true,
+      "dir": "ltr",
+      "textLen": 1524,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 6630,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 8,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/discover",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 3337,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 5,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/marketplace",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 22364,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 42,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/products/33",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 2737,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 2,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/artisans",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 4302,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/artisans/liwa-dates-factory-al-dhafra",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 10888,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 23,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/journey",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 1833,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/passport",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 2152,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/memory",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 2719,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/favorites",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 620,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/inquiries",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 623,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/artisan/onboarding",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 1174,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 1,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/artisan/dashboard",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 690,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/artisan/products",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 690,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/organizer/dashboard",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 697,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/organizer/impact",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 2891,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    },
+    {
+      "route": "/ar/feedback",
+      "status": 200,
+      "ok": true,
+      "dir": "rtl",
+      "textLen": 1332,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "totalImages": 0,
+      "brokenImages": 0
+    }
+  ],
+  "mobile_summary": {
+    "total_checked": 6,
+    "passed": 6,
+    "failed": []
+  },
+  "feedback_submission_check": {
+    "before_count": 0,
+    "after_count": 1,
+    "persisted": true
+  },
+  "runtime_hygiene": {
+    "localhost_requests": [],
+    "api_5xx": [],
+    "page_errors": [],
+    "console_errors": []
+  }
+}

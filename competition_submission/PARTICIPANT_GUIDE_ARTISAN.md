@@ -30,6 +30,6 @@
    - Did the human-approval rule & no-autonomous-price policy build trust? `[ ] Yes  [ ] Unsure`
 
 4. **Task 4 — Submit Genuine Anonymous Feedback (2 min):**  
-   Open `http://127.0.0.1:3000/ar/feedback` (or `/en/feedback`), select role **Local Artisan / Maker**, enter your honest 1–5 ratings and main difficulty/suggestions, and click **Submit**.
+   Open https://athar-ai-one.vercel.app/ar/feedback (or https://athar-ai-one.vercel.app/en/feedback), select role **Local Artisan / Maker**, enter your honest 1–5 ratings and main difficulty/suggestions, and click **Submit**.
 
 *After session, run `python backend\scripts\export_participant_validation.py` to export genuine CSV & summary.*

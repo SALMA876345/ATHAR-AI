@@ -210,7 +210,7 @@ All Tatweer Hackathon submission materials are organized in [`competition_submis
 3. **Genuine Participant Validation In Progress (`0` responses recorded at publish time):** The bilingual participant feedback endpoint (`/[locale]/feedback`) is live and verified over HTTPS, with private response exports gitignored; real human participant evaluations are collected separately from synthetic data.
 4. **No Real Financial Transactions:** Purchase inquiries intentionally model structured post-festival intent rather than live payment processing or automated external messaging.
 5. **Hypothetical Impact Projections vs. Real Outcomes:** The ATHAR Impact simulator models transparent scenario assumptions and never claims proven commercial revenue growth.
-6. **Single-Node Local MVP & Quick Tunnel:** Default SQLite storage and temporary `*.trycloudflare.com` quick-tunnel URLs are designed for hackathon evaluation and remote testing; production deployment would migrate to PostgreSQL, Redis rate limiting, and a permanent Cloudflare Named Tunnel / custom domain.
+6. **Free Cloud Cold Start After 15 Minutes Idle:** The Next.js frontend on Vercel Hobby Free loads immediately from the global edge CDN, while the FastAPI backend on Render Free may spin down after 15 minutes of zero traffic (~30–50s wake-up; measured warm restart recovery: `7.57s`). The frontend automatically retries and displays a bilingual waking notice while Neon PostgreSQL preserves all records permanently.
 
 ---
 

@@ -7,10 +7,10 @@
 
 ## 1. Built-In Bilingual Feedback Collection Mechanism
 
-ATHAR AI includes a live, zero-PII bilingual validation interface at:
-- **English:** `http://127.0.0.1:3000/en/feedback`
-- **Arabic RTL:** `http://127.0.0.1:3000/ar/feedback`
-- **API Summary:** `GET /api/v1/feedback/summary` (backed by isolated SQLite table `participant_feedback`, preserved across demo database resets).
+ATHAR AI includes a live, zero-PII bilingual validation interface hosted publicly in the cloud at:
+- **English:** https://athar-ai-one.vercel.app/en/feedback
+- **Arabic RTL:** https://athar-ai-one.vercel.app/ar/feedback
+- **API Summary:** `GET https://athar-ai-one.vercel.app/api/v1/feedback/summary` (backed by isolated `participant_feedback` table in Neon Free PostgreSQL; individual comments are redacted publicly).
 
 Collects only:
 - Anonymous auto-generated Participant ID (`PART-XXXX`), Role (`Visitor` / `Artisan` / `Organizer`), and Optional Consent checkbox.

@@ -1,6 +1,6 @@
-# ATHAR AI | أثر — Public Remote Participant Testing Tunnel Guide
+# ATHAR AI | أثر — Optional Local Cloudflare Tunnel Fallback Guide
 
-This guide documents how ATHAR AI is exposed securely over HTTPS via **Cloudflare Quick Tunnel (`cloudflared`)** for remote participant testing while keeping the SQLite database (`backend/data/athar.db`) and genuine participant feedback intact on the host machine.
+> **Note:** ATHAR AI is now deployed permanently in the cloud at **https://athar-ai-one.vercel.app/en** (Vercel Hobby Free + Render Free + Neon Free PostgreSQL — AED 0, no credit card, works when your laptop is off). Use the local Cloudflare Tunnel scripts below **only** if you ever need a temporary tunnel from your local Windows machine.
 
 ---
 

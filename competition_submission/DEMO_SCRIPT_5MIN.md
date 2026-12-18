@@ -2,7 +2,9 @@
 
 > **Central Storyline:** *Artisan onboarding → bilingual storefront → personalized discovery → cultural journey → passport stamp → saved relationship → post-festival inquiry → artisan response → organizer analytics (+ Impact Simulator strictly as hypothetical scenario analysis).*
 >
-> **Pre-Flight (2 min prior):** Run `.\scripts\reset-demo.ps1`, start servers via `.\scripts\start.ps1`, verify `http://127.0.0.1:8000/api/v1/health` and `http://127.0.0.1:3000/en`. Note transparently whether `gemini_configured` is `true` (live Gemini 2.5 Flash) or `false` (deterministic local fallback).
+> **Live Public Cloud URL (No Laptop Needed):** https://athar-ai-one.vercel.app/en (Arabic RTL: https://athar-ai-one.vercel.app/ar) — hosted at AED 0 on Vercel Hobby Free + Render Free + Neon Free PostgreSQL (`ATHAR_PUBLIC_TESTING_MODE=true` locks privileged demo Artisan/Organizer roles publicly).
+>
+> **Full 3-Role Local Judge Mode (2 min prior):** For live Artisan Onboarding, Opportunity Agent, and Organizer Analytics demonstrations with all 3 demo roles unlocked, run `.\scripts\reset-demo.ps1` and `.\scripts\start.ps1`, then open `http://127.0.0.1:3000/en`. Note transparently whether `gemini_configured` is `true` (live Gemini 2.5 Flash) or `false` (deterministic local fallback).
 
 ---
 

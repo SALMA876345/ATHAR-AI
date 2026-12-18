@@ -1,9 +1,9 @@
 # ATHAR AI | أثر — Live Judge Demo Checklist
 
 ## Pre-Demo Prep (2 Minutes Before Pitch)
-- [ ] Run `.\scripts\reset-demo.ps1` to guarantee pristine seeded Liwa demo data (`10` artisans, `32` products, `5` inquiries, `378` events; `participant_feedback` preserved).
-- [ ] *(Optional — for live Gemini multimodal vision & audio during pitch)* Copy `.env.example` to `.env`, set `GEMINI_API_KEY=<your-key>` (never commit `.env`!), and verify `GET http://127.0.0.1:8000/api/v1/health` shows `"gemini_configured": true`.
-- [ ] Run `.\scripts\start.ps1` and verify `http://127.0.0.1:3000/en` and `http://127.0.0.1:8000/api/v1/health` respond cleanly.
+- [ ] **Live Public Cloud Demo URL (Always Accessible):** https://athar-ai-one.vercel.app/en · Arabic RTL: https://athar-ai-one.vercel.app/ar · Feedback: https://athar-ai-one.vercel.app/en/feedback (visit `/api/v1/health` 1 minute prior if Render Free was idle >15 min so backend is warm).
+- [ ] **Local Full-Role Backup (for Demo Artisan & Demo Organizer walkthroughs):** Run `.\scripts\reset-demo.ps1` and `.\scripts\start.ps1`, and verify `http://127.0.0.1:3000/en` and `http://127.0.0.1:8000/api/v1/health` respond cleanly.
+- [ ] *(Optional — for live Gemini multimodal vision & audio during pitch)* Copy `.env.example` to `.env`, set `GEMINI_API_KEY=<your-key>` (never commit `.env`!).
 
 ## Live Demo Flow (5 Minutes)
 - [ ] **Landing & RTL:** Show `/en`, switch to `/ar` (`العربية`) to demonstrate complete RTL layout, switch back to `/en`.
