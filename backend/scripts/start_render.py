@@ -42,6 +42,8 @@ def main() -> None:
         "-m",
         "uvicorn",
         "app.main:app",
+        "--app-dir",
+        str(BACKEND_DIR),
         "--host",
         "0.0.0.0",
         "--port",
