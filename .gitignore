@@ -41,6 +41,10 @@ data/validation/*private*
 .env
 .env.local
 .env.*.local
+deploy/.env.prod
+deploy/*.key
+deploy/*.pem
+backups/
 
 # OS & Editor
 .DS_Store

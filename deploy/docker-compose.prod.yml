@@ -1,0 +1,93 @@
+# Production Docker Compose for ATHAR AI | أثر (Cloud VM with Automatic HTTPS via Caddy)
+# Usage on VM: docker compose --env-file deploy/.env.prod -f deploy/docker-compose.prod.yml up -d --build
+
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: athar-backend
+    restart: always
+    env_file:
+      - .env.prod
+    environment:
+      APP_ENV: production
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      DATABASE_URL: sqlite:////app/data/athar.db
+      UPLOAD_DIR: /app/uploads
+      ATHAR_PUBLIC_TESTING_MODE: "true"
+      AI_PROVIDER: auto
+      RATE_LIMIT_REQUESTS_PER_MINUTE: "300"
+    volumes:
+      - /opt/athar-data/db:/app/data
+      - /opt/athar-data/uploads:/app/uploads
+      - ../data:/app/repo_data:ro
+    expose:
+      - "8000"
+    mem_limit: 1536m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - athar-internal
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: athar-frontend
+    restart: always
+    environment:
+      NODE_ENV: production
+      BACKEND_INTERNAL_URL: http://backend:8000
+      NEXT_PUBLIC_API_URL: ""
+    expose:
+      - "3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 1024m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - athar-internal
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: athar-caddy
+    restart: always
+    env_file:
+      - .env.prod
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - athar-internal
+
+networks:
+  athar-internal:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

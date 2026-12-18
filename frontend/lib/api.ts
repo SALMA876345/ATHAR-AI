@@ -1,6 +1,8 @@
+const SERVER_BACKEND_ORIGIN = (process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  (typeof window !== "undefined" ? "/api/v1" : "http://127.0.0.1:8000/api/v1");
+  (typeof window !== "undefined" ? "/api/v1" : `${SERVER_BACKEND_ORIGIN}/api/v1`);
 
 export const BACKEND_ORIGIN = API_BASE_URL.startsWith("http")
   ? API_BASE_URL.replace(/\/api\/v1\/?$/, "")

@@ -1,0 +1,38 @@
+{
+	email {$ACME_EMAIL:athar-ops@example.com}
+}
+
+{$PUBLIC_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Block direct access to database files, hidden dotfiles, or environment files
+	@blocked {
+		path *.db *.db-wal *.db-shm *.sqlite *.sqlite3 *.bak /.env* /.git*
+	}
+	respond @blocked 403
+
+	# Route API & uploaded media directly to FastAPI backend on internal network
+	@backend {
+		path /api/v1/* /uploads/*
+	}
+	handle @backend {
+		reverse_proxy backend:8000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Route all bilingual pages & static assets to Next.js frontend
+	handle {
+		reverse_proxy frontend:3000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
